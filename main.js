@@ -33,12 +33,22 @@ function ensureProjectPoints(project) {
 }
 function migratePointSettings() {
   const legacy = safeParseJSON(localStorage.getItem("pointSettings3"), {});
+  const drafts = safeParseJSON(localStorage.getItem("draftInputs3"), {});
   let changed = false;
   projects = projects.map((project) => {
-    if (Array.isArray(project.points)) return project;
-    const points = legacy[projectKey(project)] || [];
+    if (project.pointAutosave && Array.isArray(project.points)) return project;
+    const saved = project.points || legacy[projectKey(project)] || [];
+    const rows = drafts[projectKey(project)]?.project?.rows;
+    // Keep points registered from cross-survey even if absent from the old draft.
+    const points = Array.isArray(rows) ? rows.slice() : [];
+    const names = new Set(points.map(row => row.point?.trim()).filter(Boolean));
+    if (points.length) {
+      points.push(...saved.filter(row => row.point?.trim() && !names.has(row.point.trim())));
+    } else {
+      points.push(...saved);
+    }
     changed = true;
-    return { ...project, points };
+    return { ...project, points, pointAutosave: true };
   });
   if (changed) save();
 }
@@ -207,7 +217,7 @@ function initializeMobileNumericKeypad() {
   document.addEventListener("focusin", (event) => {
     if (isMobileKeypadTarget(event.target)) {
       showMobileNumericKeypad(event.target);
-    } else if (!event.target.closest("#mobileNumericKeypad")) {
+    } else if (!event.target.closest("#mobileNumericKeypad, #point-manual-actions button, .point-remove")) {
       hideMobileNumericKeypad();
     }
   });
@@ -239,15 +249,6 @@ function saveDraftInputs() {
       h: inputs[0]?.value || "",
       v: inputs[1]?.value || "",
       note: inputs[2]?.value || ""
-    };
-  });
-  const pointRows = Array.from(document.querySelectorAll("#pointTable tbody tr")).map(row => {
-    const inputs = row.querySelectorAll("input");
-    return {
-      point: inputs[0]?.value || "",
-      tankyo: inputs[1]?.value || "",
-      tsuikyo: inputs[2]?.value || "",
-      note: inputs[3]?.value || ""
     };
   });
   const longRows = Array.from(document.querySelectorAll("#longTable tbody tr")).map(row => {
@@ -300,7 +301,6 @@ function saveDraftInputs() {
     });
   rowsBySelection[currentSelection.key] = crossRows;
   store[key] = {
-    project: { rows: pointRows },
     cross: {
       point: currentSelection.point,
       direction: currentSelection.dir,
@@ -323,24 +323,6 @@ function loadDraftInputs() {
   const draft = store[key];
   restoreCrossDraft(draft?.cross);
   if (!draft) return;
-  if (draft.project) {
-    const rows = draft.project.rows || [];
-    const pointBody = document.querySelector("#pointTable tbody");
-    if (pointBody) {
-      pointBody.innerHTML = "";
-      const rowCount = Math.max(4, rows.length);
-      for (let i = 0; i < rowCount; i++) addPointRow();
-      rows.forEach((row, i) => {
-        const inputs = pointBody.rows[i]?.querySelectorAll("input");
-        if (!inputs) return;
-        inputs[0].value = row.point || "";
-        inputs[1].value = row.tankyo || "";
-        inputs[2].value = row.tsuikyo || "";
-        inputs[3].value = row.note || "";
-      });
-      updatePointTable();
-    }
-  }
   if (draft.long) {
     const rows = draft.long.rows || [];
     const longBody = document.querySelector("#longTable tbody");
@@ -780,9 +762,9 @@ function clearCross() {
 }
 
 // --- 測点設定 ---
-function addPointRow() {
+function addPointRow(data = {}, index = -1) {
   const tbody = document.querySelector('#pointTable tbody');
-  const row = tbody.insertRow();
+  const row = tbody.insertRow(index);
   row.insertCell().innerHTML = `<input type="text" autocomplete="off">`;
   const c1 = row.insertCell();
   c1.innerHTML = `<input type="text" class="mid-input">`;
@@ -796,17 +778,17 @@ function addPointRow() {
   markForMobileAlphabetKeypad(pointInput);
   markForMobileNumericKeypad(tankyoInput);
   markForMobileNumericKeypad(tsuikyoInput);
-  pointInput.addEventListener('input', () => {
-    updatePointSelect();
-    scheduleDraftSave();
+  const inputs = row.querySelectorAll("input");
+  pointFields.forEach((field, i) => inputs[i].value = data[field] ?? "");
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "point-remove";
+  remove.textContent = "削除";
+  remove.onclick = () => deletePointRows(row.sectionRowIndex, 1);
+  row.insertCell().append(remove);
+  row.addEventListener("input", ({ target }) => {
+    if (target === tankyoInput || target === tsuikyoInput) updatePointTable(target);
   });
-  pointInput.addEventListener('change', () => {
-    updatePointSelect();
-    scheduleDraftSave();
-  });
-  tankyoInput.addEventListener('input', () => updatePointTable(tankyoInput));
-  tsuikyoInput.addEventListener('input', () => updatePointTable(tsuikyoInput));
-  scheduleDraftSave();
 }
 function rowHasUserInput(row) {
   if (!row) return false;
@@ -874,60 +856,76 @@ function updatePointTable(changed) {
     prevTsui = !isNaN(tsuikyo) ? tsuikyo : prevTsui;
   });
 }
+const pointFields = ["point", "tankyo", "tsuikyo", "note"];
+const pointHistory = new WeakMap();
+
+function readPointRows() {
+  return Array.from(document.querySelectorAll("#pointTable tbody tr"), row => {
+    const inputs = row.querySelectorAll("input");
+    return Object.fromEntries(pointFields.map((field, i) => [field, inputs[i].value]));
+  });
+}
+
 function savePointSettings() {
-  if (!activeProject) { alert('工事を選択してください'); return; }
-  const rows = document.querySelectorAll('#pointTable tbody tr');
-  let data = [];
-  rows.forEach(row => {
-    const inputs = row.querySelectorAll('input');
-    const point = inputs[0].value;
-    const tankyo = inputs[1].value;
-    const tsuikyo = inputs[2].value;
-    const note = inputs[3].value;
-    if (point || tankyo || tsuikyo || note) {
-      data.push({ point, tankyo, tsuikyo, note });
-    }
-  });
   const project = getActiveProject();
   if (!project) return;
-  ensureProjectPoints(project);
-  project.points = data;
-  save();
+  project.points = readPointRows();
   updatePointSelect();
-}
-function clearPointSettings() {
-  if (!confirm("測点の入力内容をクリアします。よろしいですか？")) return;
-  const project = getActiveProject();
-  if (!project) return;
-  ensureProjectPoints(project);
-  project.points = [];
-  save();
-  loadPointSettings();
-  updatePointSelect();
-  saveDraftInputs();
-}
-function loadPointSettings() {
-  const tbody = document.querySelector('#pointTable tbody');
-  if (!tbody) return;
-  tbody.innerHTML = '';
-  const curveInfo = document.getElementById("pointCurveInfo");
-  if (curveInfo) {
-    curveInfo.innerHTML = "";
-    curveInfo.classList.add("is-hidden");
+  const status = document.getElementById("pointStatus");
+  try {
+    save();
+    status.textContent = "✓ 自動保存済み";
+  } catch (error) {
+    status.textContent = "保存できません。端末の空き容量を確認してください";
+    console.error(error);
   }
+}
+
+function deletePointRows(index, count) {
   const project = getActiveProject();
+  if (!project || !count) return;
+  const body = document.querySelector("#pointTable tbody");
+  const history = pointHistory.get(project) || [];
+  history.push({ index, cleared: count === body.rows.length, rows: readPointRows().slice(index, index + count) });
+  pointHistory.set(project, history);
+  for (let i = 0; i < count; i++) body.deleteRow(index);
+  if (!body.rows.length) addPointRow();
+  document.getElementById("pointUndo").disabled = false;
+  updatePointTable();
+  savePointSettings();
+}
+
+function undoPointDeletion() {
+  const history = pointHistory.get(getActiveProject());
+  if (!history?.length) return;
+  const { index, rows, cleared } = history.pop();
+  const body = document.querySelector("#pointTable tbody");
+  if (cleared && body.rows.length === 1 && !rowHasUserInput(body.rows[0])) body.deleteRow(0);
+  rows.forEach((row, i) => addPointRow(row, index + i));
+  document.getElementById("pointUndo").disabled = !history.length;
+  updatePointTable();
+  savePointSettings();
+}
+
+function clearPointSettings() {
+  if (getActiveProject() && confirm("この工事の測点をすべて削除しますか？")) {
+    deletePointRows(0, document.querySelector("#pointTable tbody").rows.length);
+  }
+}
+
+function loadPointSettings() {
+  const tbody = document.querySelector("#pointTable tbody");
+  tbody.replaceChildren();
+  const curveInfo = document.getElementById("pointCurveInfo");
+  curveInfo.textContent = "";
+  curveInfo.classList.add("is-hidden");
+  const project = getActiveProject();
+  document.getElementById("pointAdd").disabled = !project;
+  document.getElementById("pointUndo").disabled = !pointHistory.get(project)?.length;
+  document.getElementById("pointStatus").textContent = project ? "自動保存" : "工事を選択してください";
   if (!project) return;
-  ensureProjectPoints(project);
-  let arr = project.points || [];
-  const rowCount = Math.max(arr.length, 4);
-  for (let i = 0; i < rowCount; i++) addPointRow();
-  arr.forEach((obj, i) => {
-    const inputs = tbody.rows[i].querySelectorAll('input');
-    inputs[0].value = obj.point || '';
-    inputs[1].value = obj.tankyo || '';
-    inputs[2].value = obj.tsuikyo || '';
-    inputs[3].value = obj.note || '';
-  });
+  project.points.forEach(row => addPointRow(row));
+  if (!project.points.length) for (let i = 0; i < 4; i++) addPointRow();
   updatePointTable();
 }
 function updatePointSelect() {
@@ -937,9 +935,7 @@ function updatePointSelect() {
   sel.replaceChildren(new Option("一覧から", ""));
   if (!project) return;
   ensureProjectPoints(project);
-  const editingPoints = Array.from(document.querySelectorAll("#pointTable tbody tr td:first-child input"))
-    .map(input => input.value.trim());
-  const options = new Set([...project.points.map(row => String(row?.point || "").trim()), ...editingPoints]);
+  const options = new Set(project.points.map(row => String(row.point || "").trim()));
   for (const point of options) {
     if (point) sel.add(new Option(point, point));
   }
@@ -954,9 +950,11 @@ function ensurePointRegistered(pointName) {
   const points = project.points || [];
   const exists = points.some((row) => String(row.point || "").trim() === name);
   if (exists) return;
-  points.push({ point: name, tankyo: "", tsuikyo: "", note: "" });
-  project.points = points;
-  save();
+  const body = document.querySelector("#pointTable tbody");
+  let index = body.rows.length;
+  while (index && !rowHasUserInput(body.rows[index - 1])) index--;
+  addPointRow({ point: name }, index);
+  savePointSettings();
 }
 function findRegisteredPoint(pointName) {
   const name = String(pointName || "").trim();
@@ -1703,7 +1701,7 @@ function addProject() {
   if (!name) return alert("工事名を入力してください");
   if (projects.some(x => x.name === name)) return alert("同じ工事名は登録できません");
   const id = Date.now().toString();
-  projects.push({ id, name, points: [] });
+  projects.push({ id, name, points: [], pointAutosave: true });
   save();
   activeProject = id;
   localStorage.setItem("activeProject3", activeProject);
@@ -2112,6 +2110,7 @@ window.onload = () => {
   clearPavementTable();
   clearHeronTable();
   setupAutoAppendRow("#pointTable", addPointRow);
+  document.querySelector("#pointTable tbody").addEventListener("input", savePointSettings);
   setupAutoAppendRow("#crossTable", addCrossRow);
   setupAutoAppendRow("#longTable", addLongRow);
   setupAutoAppendRow("#pavementTable", addPavementRow);

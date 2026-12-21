@@ -1770,3 +1770,16 @@ body.mobile-keypad-visible .main-content {
   padding: 4px 8px;
   font-size: 0.85rem;
 }
+
+#pointTable th:last-child { width: 52px; }
+.point-remove {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #b42318;
+  cursor: pointer;
+}
+#pointStatus { color: var(--text-sub); font-size: .9rem; }
+#pointUndo:disabled { opacity: .5; cursor: default; }
+#point-manual-actions .btn-pair { flex-wrap: wrap; }
