@@ -10,7 +10,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>道路ツール</title>
-  <link rel="stylesheet" href="style.css?v=mobile2">
+  <link rel="stylesheet" href="style.css?v=voice1">
   <!-- 視認性向上のためGoogle Fonts (Noto Sans JP) を利用（任意） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -653,7 +653,8 @@
   <div id="calcOverlay" class="calc-overlay" onclick="closeCalcModal()"></div>
 
   <div class="quick-actions">
-    <button id="vm_recordFab" class="vm-record-fab is-hidden" onclick="vm_toggleRecording()" aria-label="ボイス録音">
+    <span id="vm_status" role="status"></span>
+    <button id="vm_recordFab" class="vm-record-fab is-hidden" onclick="vm_toggleRecording()" aria-label="連続録音開始">
       <span class="record-icon"></span>
       <div id="vm_errorMessage" class="text-danger is-hidden vm-error-popup"></div>
     </button>
@@ -680,6 +681,7 @@
       <button type="button" class="is-active" data-keypad-mode="numeric" role="tab" aria-selected="true">数字</button>
       <button type="button" data-keypad-mode="alphabet" role="tab" aria-selected="false">英字</button>
     </div>
+    <button type="button" id="vm_keypadStop" hidden onclick="vm_stopRecording()"></button>
     <button type="button" class="mobile-numeric-close" data-key="close" aria-label="キーボードを閉じる">×</button>
     <div class="mobile-numeric-keypad-grid" data-keypad-grid="numeric">
       <button type="button" data-key="7">7</button>
@@ -742,7 +744,7 @@
     </div>
   </div>
 
-  <script src="main.js?v=mobile2"></script>
+  <script src="main.js?v=voice1"></script>
 </body>
 
 </html>

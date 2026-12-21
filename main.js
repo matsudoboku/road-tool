@@ -443,6 +443,7 @@ function clearDraftForProject(projectName) {
   }
 }
 function sidebarSwitchProject() {
+  vm_stopRecording();
   saveDraftInputs();
   draftReady = false;
   activeProject = document.getElementById("sidebarProjectSel").value;
@@ -456,6 +457,7 @@ function sidebarSwitchProject() {
   draftReady = true;
 }
 function switchTab(tabId) {
+  if (tabId !== "cross") vm_stopRecording();
   // タブとコンテナ両方のactiveを一度クリア
   document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
   document.querySelectorAll(".container").forEach(c => c.classList.remove("active"));
@@ -657,6 +659,7 @@ function handleCrossSelectionChange() {
     loadCrossRecordBySelection(next, extraRows);
   }
   activeCrossSelection = next;
+  vm_switchSegment(next);
   syncCrossPointPicker();
   showCrossEntryError("");
   if (draftReady) saveDraftInputs();
@@ -2877,10 +2880,8 @@ function closeCalcModal() {
 
 // --- ボイスメモ機能 (IndexedDB & MediaRecorder) --- //
 let vm_db = null;
-let vm_mediaRecorder = null;
-let vm_audioChunks = [];
-let vm_isRecording = false;
-let vm_stream = null;
+let vm_session = null;
+let vm_saveQueue = Promise.resolve();
 let vm_lastUpdatePointKey = null;
 
 async function vm_initDB() {
@@ -2982,99 +2983,118 @@ function vm_checkAndRenderIfPointChanged() {
   }
 }
 
+function vm_showError(message) {
+  const error = document.getElementById("vm_errorMessage");
+  error.textContent = message;
+  error.classList.toggle("is-hidden", !message);
+}
+
+function vm_updateRecordingUI() {
+  const button = document.getElementById("vm_recordFab");
+  const segment = vm_session?.segment;
+  const label = !vm_session ? "" : !vm_session.stream ? "マイク確認中" :
+    segment ? "録音中 " + segment.label : "測点選択待ち";
+  button.classList.toggle("vm-recording", !!vm_session);
+  button.setAttribute("aria-label", vm_session ? "録音停止" : "連続録音開始");
+  document.getElementById("vm_status").textContent = label;
+  const stop = document.getElementById("vm_keypadStop");
+  stop.hidden = !vm_session;
+  stop.textContent = label + "　■ 停止";
+}
+
 async function vm_toggleRecording() {
-  if (vm_isRecording) {
+  if (vm_session) return vm_stopRecording();
+  if (!activeProject) return vm_showError("工事を選択してください");
+  if (!getCrossSelection().key) return vm_showError("測点と左右を選択してください");
+  vm_showError("");
+  const session = { stream: null, segment: null };
+  vm_session = session;
+  vm_updateRecordingUI();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (vm_session !== session) {
+      stream.getTracks().forEach(track => track.stop());
+      return;
+    }
+    session.stream = stream;
+    stream.getAudioTracks()[0].onended = () => {
+      if (vm_session === session) {
+        vm_stopRecording();
+        vm_showError("マイクが切断されました");
+      }
+    };
+    vm_switchSegment(getCrossSelection());
+  } catch (error) {
+    if (vm_session !== session) return;
     vm_stopRecording();
-  } else {
-    await vm_startRecording();
+    vm_showError("マイクを利用できません。録音権限を確認してください");
+    console.error(error);
   }
 }
 
-async function vm_startRecording() {
-  const errMsg = document.getElementById("vm_errorMessage");
-  const btn = document.getElementById("vm_recordFab");
-  if (errMsg) {
-    errMsg.classList.add("is-hidden");
-    errMsg.textContent = "";
-  }
-  
-  if (!activeProject) {
-    if (errMsg) {
-      errMsg.textContent = "工事を選択してください";
-      errMsg.classList.remove("is-hidden");
-    }
-    return;
-  }
-  
-  const selection = getCrossSelection();
-  if (!selection.key) {
-    if (errMsg) {
-      errMsg.textContent = "測点を選択してください";
-      errMsg.classList.remove("is-hidden");
-    }
-    return;
-  }
+function vm_finishSegment(session) {
+  const segment = session.segment;
+  if (!segment) return;
+  session.segment = null;
+  segment.end = performance.now();
+  if (segment.recorder.state !== "inactive") segment.recorder.stop();
+}
 
+// One recorder per file. Its final data event can arrive after the next file starts.
+function vm_switchSegment({ key, point, dir, isDouble }) {
+  const session = vm_session;
+  if (!session?.stream || session.segment?.key === key) return;
+  vm_finishSegment(session);
+  if (!key) {
+    vm_updateRecordingUI();
+    return;
+  }
   try {
-    vm_stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    
-    // iOS (Safari) 対応の MIMEタイプ設定
-    let mimeType = "audio/webm";
-    if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/mp4")) {
-      mimeType = "audio/mp4";
-    } else if (MediaRecorder.isTypeSupported && !MediaRecorder.isTypeSupported("audio/webm")) {
-      mimeType = ""; // ブラウザのデフォルトに任せる
-    }
-    
-    const options = mimeType ? { mimeType } : {};
-    vm_mediaRecorder = new MediaRecorder(vm_stream, options);
-    vm_audioChunks = [];
-    const startTime = Date.now();
-
-    vm_mediaRecorder.ondataavailable = (e) => {
-      if (e.data.size > 0) vm_audioChunks.push(e.data);
+    const mimeType = ["audio/mp4", "audio/webm"].find(type => MediaRecorder.isTypeSupported?.(type));
+    const recorder = new MediaRecorder(session.stream, mimeType ? { mimeType } : {});
+    const chunks = [];
+    const segment = { key, recorder, start: performance.now(),
+      label: point + " " + dir + (isDouble ? " ダブル" : "") };
+    session.segment = segment;
+    recorder.ondataavailable = event => {
+      if (event.data.size) chunks.push(event.data);
     };
-
-    vm_mediaRecorder.onstop = async () => {
-      const durationSec = Math.round((Date.now() - startTime) / 1000);
-      const actualMime = vm_mediaRecorder.mimeType || mimeType || "audio/webm";
-      const blob = new Blob(vm_audioChunks, { type: actualMime });
-      await vm_saveAudio(blob, selection.key, durationSec);
-      
-      vm_renderCurrentPointAudios();
-      vm_updateCapacityDisplay();
-      
-      if (vm_stream) {
-        vm_stream.getTracks().forEach(track => track.stop());
-        vm_stream = null;
+    recorder.onstop = () => {
+      if (session.segment === segment) {
+        vm_stopRecording();
+        vm_showError("録音が中断されました");
       }
+      const duration = Math.round((segment.end - segment.start) / 1000);
+      const blob = new Blob(chunks, { type: chunks[0]?.type || recorder.mimeType });
+      vm_saveQueue = vm_saveQueue.then(async () => {
+        if (!blob.size) throw new Error("音声データがありません");
+        await vm_saveAudio(blob, key, duration);
+        vm_checkAndRenderIfPointChanged();
+        if (getCrossSelection().key === key) vm_renderCurrentPointAudios();
+        vm_updateCapacityDisplay();
+      }).catch(error => {
+        console.error(error);
+        alert(segment.label + " の音声を保存できませんでした。");
+      });
     };
-
-    vm_mediaRecorder.start();
-    vm_isRecording = true;
-    
-    if (btn) {
-      btn.classList.add("vm-recording");
-    }
+    recorder.start();
+    vm_updateRecordingUI();
   } catch (error) {
-    console.error("Microphone access denied:", error);
-    if (errMsg) {
-      errMsg.textContent = "マイクへのアクセスが許可されていません（" + error.message + "）";
-      errMsg.classList.remove("is-hidden");
-    }
+    vm_stopRecording();
+    vm_showError("録音を開始できませんでした");
+    console.error(error);
   }
 }
 
 function vm_stopRecording() {
-  if (vm_mediaRecorder && vm_mediaRecorder.state !== "inactive") {
-    vm_mediaRecorder.stop();
-  }
-  vm_isRecording = false;
-  const btn = document.getElementById("vm_recordFab");
-  if (btn) {
-    btn.classList.remove("vm-recording");
-  }
+  const session = vm_session;
+  if (!session) return;
+  vm_session = null;
+  vm_finishSegment(session);
+  session.stream?.getTracks().forEach(track => track.stop());
+  vm_updateRecordingUI();
 }
+window.addEventListener("pagehide", vm_stopRecording);
 
 function vm_toggleListCollapse() {
   const container = document.getElementById("vm_listContainer");
@@ -3104,8 +3124,8 @@ async function vm_saveAudio(blob, pointId, durationSec) {
     };
     
     const req = store.add(record);
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = (e) => reject(e);
+    transaction.oncomplete = () => resolve(req.result);
+    transaction.onabort = () => reject(transaction.error);
   });
 }
 
@@ -3146,6 +3166,7 @@ async function vm_renderCurrentPointAudios() {
   
   try {
     const audios = await vm_getAudiosByPoint(selection.key);
+    if (selection.key !== getCrossSelection().key) return;
     if (audios.length === 0) {
       listDiv.innerHTML = "<div class='text-muted text-sm' style='padding: 10px 0; text-align: center;'>録音データはありません</div>";
       return;
