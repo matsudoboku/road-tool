@@ -1903,3 +1903,37 @@ body.mobile-keypad-visible .main-content {
   .canvas-container + div .btn { white-space: nowrap; }
   #curve .form-group, #vcurve .form-group { margin-bottom: 8px; }
 }
+
+#vm_status {
+  align-self: center;
+  font-size: 13px;
+  font-weight: bold;
+  color: #ad1522;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#vm_keypadStop {
+  position: absolute;
+  top: 4px;
+  right: 12px;
+  max-width: calc(100% - 68px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border: none;
+  border-radius: 8px;
+  background: #ad1522;
+  color: white;
+  height: 36px;
+}
+@media (min-width: 769px) {
+  #vm_status:not(:empty) {
+    position: fixed;
+    right: 80px;
+    bottom: 95px;
+    z-index: 1600;
+    background: white;
+    padding: 8px;
+  }
+}
