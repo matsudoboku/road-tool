@@ -1779,3 +1779,127 @@ body.mobile-keypad-visible .main-content {
 #pointStatus { color: var(--text-sub); font-size: .9rem; }
 #pointUndo:disabled { opacity: .5; cursor: default; }
 #point-manual-actions .btn-pair { flex-wrap: wrap; }
+
+.column-tabs { display: none; }
+#project summary { padding: 14px; font-weight: 600; cursor: pointer; }
+.point-remove { font-size: 1.25rem; }
+@media (max-width: 768px) {
+  .main-content {
+    position: fixed;
+    inset: calc(var(--header-height) + var(--tab-height)) 0 calc(54px + env(safe-area-inset-bottom));
+    min-height: 0;
+    padding: 6px 0 12px;
+    overflow: auto;
+    scroll-padding-top: 48px;
+  }
+  body.mobile-keypad-visible .main-content {
+    bottom: 0;
+    padding-bottom: calc(var(--pad-height, 340px) + 20px);
+  }
+  .mobile-numeric-keypad { max-height: 68dvh; overflow-y: auto; }
+  .container { padding: 0 5px; }
+  .card-header, .card-footer, .card-body { padding: 9px; }
+  .card-footer { gap: 6px; }
+  .btn { min-height: 44px; padding: 7px 9px; }
+  .card-footer .btn-pair { gap: 6px; flex-wrap: wrap; }
+  .card-footer .btn-pair button { flex: 1 0 auto; }
+  .quick-actions {
+    position: fixed;
+    inset: auto 0 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 4px 8px calc(5px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border-color);
+    background: white;
+    z-index: 800;
+  }
+  .mobile-keypad-visible .quick-actions { display: none; }
+  .quick-actions button {
+    position: relative;
+    inset: auto;
+    width: auto;
+    min-width: 90px;
+    height: 44px;
+    border-radius: 10px;
+    box-shadow: none;
+    padding: 0 10px;
+    font-size: 18px;
+  }
+  .quick-actions button::after { font-size: 14px; margin-left: 6px; }
+  #quickMemoFab::after { content: "メモ"; }
+  #vm_recordFab::after { content: "録音"; }
+  #vm_recordFab.vm-recording::after { content: "停止"; }
+  .card:has(.survey-table[id]), .table-wrapper:has(> .survey-table[id]) { overflow: visible; }
+  .survey-table[id] { table-layout: fixed; }
+  .survey-table thead { position: sticky; top: 0; z-index: 8; background: white; }
+  .survey-table th { padding: 2px; height: 36px; }
+  .survey-table input, .survey-table select { min-width: 0; padding: 0 2px; font-size: 16px; }
+  #point-tab .card-body { padding: 0; }
+  #pointTable th:last-child { width: 44px; }
+  #pointTable th:first-child { width: 27%; }
+  #pointTable th:nth-child(4) { width: 18%; }
+  #pointStatus { font-size: 13px; color: var(--primary-color); }
+  #point-manual-actions .btn-pair button:first-child { flex-basis: 100%; }
+  #heronTable th:first-child { width: 32px; min-width: 0 !important; }
+  #heronTable th:last-child { width: 25%; }
+  .result-cell { overflow-wrap: anywhere; }
+  .column-tabs {
+    display: flex;
+    background: #eaf2fc;
+    padding: 4px;
+    gap: 4px;
+  }
+  .column-tabs button {
+    flex: 1;
+    border: none;
+    border-radius: 6px;
+    padding: 2px;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary-color);
+    background: transparent;
+  }
+  .column-tabs [aria-pressed=true] { color: white; background: var(--primary-color); }
+  #longTable, #pavementTable { width: 100%; min-width: 0; }
+  :is(#longTable,#pavementTable) :is(td,th):nth-child(n) {
+    min-width: 0 !important;
+    position: static;
+    padding-inline: 1px;
+  }
+  #longTable:not(.show-results) tr > :nth-child(n+5),
+  #longTable.show-results tr > :nth-child(n+2):nth-child(-n+4),
+  #pavementTable:not(.show-results) :is(thead,tbody) tr > :is(:nth-child(4),:nth-child(n+6)),
+  #pavementTable.show-results :is(thead,tbody) tr > :is(:nth-child(2),:nth-child(3),:nth-child(5)) {
+    display: none;
+  }
+  #longTable tbody tr td:first-child { padding-inline: 1px; }
+  #pavementTable tfoot tr td { padding: 8px !important; }
+  .drawing-toolbar { flex-wrap: wrap; gap: 6px; padding: 4px; }
+  .tool-group { width: 100%; }
+  .draw-mode-btn { flex: 1; min-height: 44px; white-space: nowrap; }
+  .tool-actions button { width: 44px; height: 44px; }
+  #memoText { height: 50dvh; }
+  #curve .curve-result-table { min-width: 100%; }
+  #curve .log-curve-table tbody {
+    display: grid;
+    grid-template-columns: 44px repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(8, minmax(36px, auto));
+    grid-auto-flow: column;
+  }
+  #curve .log-curve-table tr { display: contents; }
+  #curve .log-curve-table :is(th,td) {
+    height: auto;
+    padding: 3px 1px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    align-content: center;
+  }
+  #curve .log-curve-table input { width: 22px; height: 22px; }
+  #curve .log-curve-table tr:has(:checked) td { background: #e3f2fd; }
+  #vcurve .result-area td { overflow-wrap: anywhere; }
+  #todo-tab .card-footer button { align-self: flex-end; width: auto; }
+  .canvas-container + div .btn { white-space: nowrap; }
+  #curve .form-group, #vcurve .form-group { margin-bottom: 8px; }
+}

@@ -10,7 +10,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>道路ツール</title>
-  <link rel="stylesheet" href="style.css?v=header1">
+  <link rel="stylesheet" href="style.css?v=mobile2">
   <!-- 視認性向上のためGoogle Fonts (Noto Sans JP) を利用（任意） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -95,41 +95,45 @@
         </div>
       </div>
 
-      <!-- 測点設定カード -->
-      <div class="card">
-        <div class="card-header">
-          <h2>データ保存（バックアップ）</h2>
-        </div>
-        <div class="card-body">
-          <p class="text-sm text-muted">現在のデータをJSONファイルとして保存します。</p>
-          <div class="form-stack mt-2">
-            <button class="btn btn-primary full-width" onclick="exportBackup()">バックアップを保存</button>
+      <details class="card"><summary>バックアップと復元</summary>
+        <div class="card">
+          <div class="card-header">
+            <h2>データ保存（バックアップ）</h2>
           </div>
-          <div id="backupExportStatus" class="status-msg mt-2"></div>
+          <div class="card-body">
+            <p class="text-sm text-muted">現在のデータをJSONファイルとして保存します。</p>
+            <div class="form-stack mt-2">
+              <button class="btn btn-primary full-width" onclick="exportBackup()">バックアップを保存</button>
+            </div>
+            <div id="backupExportStatus" class="status-msg mt-2"></div>
+          </div>
         </div>
-      </div>
 
-      <!-- バックアップインポートカード -->
-      <div class="card">
-        <div class="card-header">
-          <h2>データ復元（インポート）</h2>
-        </div>
-        <div class="card-body">
-          <p class="text-sm text-muted">バックアップJSONファイルを読み込んでデータを復元します。</p>
-          <div class="form-stack mt-2">
-            <input type="file" id="backupFileInput" accept=".json" class="file-input-control">
-            <button class="btn btn-warning full-width" onclick="importBackup()">インポート実行</button>
+        <!-- バックアップインポートカード -->
+        <div class="card">
+          <div class="card-header">
+            <h2>データ復元（インポート）</h2>
           </div>
-          <div id="backupImportStatus" class="status-msg mt-2"></div>
+          <div class="card-body">
+            <p class="text-sm text-muted">バックアップJSONファイルを読み込んでデータを復元します。</p>
+            <div class="form-stack mt-2">
+              <input type="file" id="backupFileInput" accept=".json" class="file-input-control">
+              <button class="btn btn-warning full-width" onclick="importBackup()">インポート実行</button>
+            </div>
+            <div id="backupImportStatus" class="status-msg mt-2"></div>
+          </div>
         </div>
-      </div>
+      </details>
+      <details class="card"><summary>データの削除</summary>
+          <button class="btn btn-danger full-width mt-2" onclick="clearAllProjects()">⚠ 全データ完全消去</button>
+      </details>
     </div>
 
     <!-- 測点タブ -->
     <div id="point-tab" class="container">
       <div class="card">
         <div class="card-header flex-between">
-          <h2>測点設定</h2>
+          <h2>測点設定</h2><span id="pointStatus" role="status"></span>
         </div>
         <div class="card-body">
           <div class="table-wrapper">
@@ -149,7 +153,6 @@
           <div id="pointCurveInfo" class="result-area mt-2 is-hidden"></div>
         </div>
         <div id="point-manual-actions" class="card-footer">
-          <span id="pointStatus" role="status"></span>
           <button id="pointAdd" class="btn btn-secondary" onclick="addPointRow(); savePointSettings()">＋ 行を追加</button>
           <div class="btn-pair">
             <button class="btn btn-outline" onclick="showRegisteredCurvesFromPointTab()">登録道路曲線を表示</button>
@@ -212,8 +215,8 @@
             <table id="crossTable" class="survey-table">
               <thead>
                 <tr>
-                  <th style="width: 35%">横(m)</th>
-                  <th style="width: 35%">縦(m)</th>
+                  <th style="width: 29%">横(m)</th>
+                  <th style="width: 29%">縦(m)</th>
                   <th>備考</th>
                 </tr>
               </thead>
@@ -253,6 +256,10 @@
     <div id="long" class="container">
       <div class="card">
         <div class="card-body no-padding">
+          <div class="column-tabs" role="group" aria-label="表示項目">
+            <button type="button" aria-pressed="true" aria-controls="longTable">測点・BS・FS・単距</button>
+            <button type="button" aria-pressed="false" aria-controls="longTable">追距・⊿・GH</button>
+          </div>
           <div class="table-wrapper">
             <table id="longTable" class="survey-table dense-table">
               <thead>
@@ -314,6 +321,10 @@
     <div id="pavement" class="container">
       <div class="card">
         <div class="card-body no-padding">
+          <div class="column-tabs" role="group" aria-label="表示項目">
+            <button type="button" aria-pressed="true" aria-controls="pavementTable">測点・種類・単距・幅員</button>
+            <button type="button" aria-pressed="false" aria-controls="pavementTable">追距・平均幅員・面積</button>
+          </div>
           <div class="table-wrapper">
             <table id="pavementTable" class="survey-table dense-table">
               <thead>
@@ -525,7 +536,6 @@
             <label>記録の表示：</label>
             <select id="logProjectSel" onchange="updateLogTab()"></select>
           </div>
-          <button class="btn btn-danger full-width mt-2" onclick="clearAllProjects()">⚠ 全データ完全消去</button>
         </div>
       </div>
 
@@ -642,15 +652,17 @@
 
   <div id="calcOverlay" class="calc-overlay" onclick="closeCalcModal()"></div>
 
-  <button id="vm_recordFab" class="vm-record-fab is-hidden" onclick="vm_toggleRecording()" aria-label="ボイス録音">
-    <span class="record-icon"></span>
-    <div id="vm_errorMessage" class="text-danger is-hidden vm-error-popup"></div>
-  </button>
+  <div class="quick-actions">
+    <button id="vm_recordFab" class="vm-record-fab is-hidden" onclick="vm_toggleRecording()" aria-label="ボイス録音">
+      <span class="record-icon"></span>
+      <div id="vm_errorMessage" class="text-danger is-hidden vm-error-popup"></div>
+    </button>
 
-  <button id="quickMemoFab" class="quick-memo-fab" onclick="toggleQuickMemo()" aria-label="クイックメモ"
-    aria-expanded="false">
-    📝
-  </button>
+    <button id="quickMemoFab" class="quick-memo-fab" onclick="toggleQuickMemo()" aria-label="クイックメモ"
+      aria-expanded="false">
+      📝
+    </button>
+  </div>
 
   <div id="quickMemoPanel" class="quick-memo-panel" aria-hidden="true">
     <div class="quick-memo-header">クイックメモ</div>
@@ -730,7 +742,7 @@
     </div>
   </div>
 
-  <script src="main.js?v=header1"></script>
+  <script src="main.js?v=mobile2"></script>
 </body>
 
 </html>

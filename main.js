@@ -75,6 +75,8 @@ let mobileKeypadMode = "numeric";
 
 function markForMobileNumericKeypad(input) {
   if (!input) return;
+  // The custom keypad uses setSelectionRange, unsupported on number inputs.
+  if (input.type === "number") input.type = "text";
   input.classList.add("mobile-num-keypad-target");
   input.setAttribute("inputmode", "none");
   input.setAttribute("autocomplete", "off");
@@ -155,11 +157,26 @@ function showMobileNumericKeypad(input) {
   mobileKeypadRoot.classList.add("is-visible");
   mobileKeypadRoot.setAttribute("aria-hidden", "false");
   document.body.classList.add("mobile-keypad-visible");
+  requestAnimationFrame(revealKeypadTarget);
+}
+
+function revealKeypadTarget() {
+  if (!mobileKeypadTarget || !compactTables.matches) return;
+  const main = document.querySelector(".main-content");
+  main.style.setProperty("--pad-height", mobileKeypadRoot.offsetHeight + "px");
+  const field = mobileKeypadTarget.getBoundingClientRect();
+  const bounds = main.getBoundingClientRect();
+  const top = bounds.top + 52;
+  const bottom = bounds.bottom - mobileKeypadRoot.offsetHeight - 12;
+  if (field.bottom > bottom || field.top < top) {
+    main.scrollTop += (field.top + field.bottom - top - bottom) / 2;
+  }
 }
 
 function initializeMobileNumericKeypad() {
   mobileKeypadRoot = document.getElementById("mobileNumericKeypad");
   if (!mobileKeypadRoot) return;
+  new ResizeObserver(revealKeypadTarget).observe(mobileKeypadRoot);
   setMobileKeypadMode("numeric", true);
 
   mobileKeypadRoot.addEventListener("click", (event) => {
@@ -445,7 +462,12 @@ function switchTab(tabId) {
   // data-tab属性がtabIdと一致するものをactive
   const tabBtn = document.querySelector(`.tab[data-tab="${tabId}"]`);
   const tabCont = document.getElementById(tabId);
-  if (tabBtn) tabBtn.classList.add("active");
+  if (tabBtn) {
+    tabBtn.classList.add("active");
+    const strip = tabBtn.parentElement;
+    strip.scrollLeft = tabBtn.offsetLeft - (strip.clientWidth - tabBtn.offsetWidth) / 2;
+  }
+  document.querySelector(".main-content").scrollTop = 0;
   if (tabCont) tabCont.classList.add("active");
   if (tabId === "log") updateLogTab();
   if (tabId === "memo") loadMemo();
@@ -783,7 +805,8 @@ function addPointRow(data = {}, index = -1) {
   const remove = document.createElement("button");
   remove.type = "button";
   remove.className = "point-remove";
-  remove.textContent = "削除";
+  remove.setAttribute("aria-label", "測点行を削除");
+  remove.textContent = "×";
   remove.onclick = () => deletePointRows(row.sectionRowIndex, 1);
   row.insertCell().append(remove);
   row.addEventListener("input", ({ target }) => {
@@ -2103,6 +2126,25 @@ document.addEventListener("click", (event) => {
   if (panel.contains(event.target) || fab.contains(event.target)) return;
   toggleQuickMemo(false);
 });
+const compactTables = matchMedia("(max-width: 768px)");
+function sizePavementTotals() {
+  document.querySelectorAll("#pavementTable tfoot tr").forEach(row => {
+    row.cells[0].colSpan = compactTables.matches ? 2 : 6;
+    row.cells[1].colSpan = compactTables.matches ? 2 : 1;
+  });
+}
+compactTables.addEventListener("change", sizePavementTotals);
+sizePavementTotals();
+
+document.querySelectorAll(".column-tabs").forEach(group => {
+  const buttons = group.querySelectorAll("button");
+  buttons.forEach((button, index) => button.addEventListener("click", () => {
+    const table = document.getElementById(button.getAttribute("aria-controls"));
+    table.classList.toggle("show-results", index === 1);
+    buttons.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+  }));
+});
+
 window.onload = () => {
   renderProjectSelects();
   initializeCrossTable();
