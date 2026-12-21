@@ -10,7 +10,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>道路ツール</title>
-  <link rel="stylesheet" href="style.css?v=point-auto1">
+  <link rel="stylesheet" href="style.css?v=header1">
   <!-- 視認性向上のためGoogle Fonts (Noto Sans JP) を利用（任意） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,9 +27,7 @@
       <label for="sidebarProjectSel">工事:</label>
       <select id="sidebarProjectSel" onchange="sidebarSwitchProject()"></select>
     </div>
-  </header>
 
-  <div class="header-floating-actions">
     <button class="btn-search-toggle" onclick="toggleProjectSearch()" aria-label="検索">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
         stroke-linecap="round" stroke-linejoin="round">
@@ -51,7 +49,7 @@
       </svg>
       電卓
     </button>
-  </div>
+  </header>
 
   <div id="projectSearchBar" class="project-search-bar is-hidden">
     <input type="search" id="projectSearchInput" placeholder="工事名で検索..." oninput="filterProjectSelects(this.value)">
@@ -732,7 +730,7 @@
     </div>
   </div>
 
-  <script src="main.js?v=point-auto1"></script>
+  <script src="main.js?v=header1"></script>
 </body>
 
 </html>

@@ -1,11 +1,11 @@
 
 //キャッシュ名を変更して、アクティベーション時に古いキャッシュが破棄されるようにします。
-const CACHE_NAME = 'road-tool-cache-v7';
+const CACHE_NAME = 'road-tool-cache-v8';
 const urlsToCache = [
   './',
   'index.html',
-  'style.css?v=point-auto1',
-  'main.js?v=point-auto1',
+  'style.css?v=header1',
+  'main.js?v=header1',
   'manifest.json',
   'icon-192.png',
   'icon-512.png'

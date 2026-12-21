@@ -72,7 +72,7 @@ body {
   color: white;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  gap: 6px;
   padding: 0 16px;
   z-index: 1000;
   box-shadow: var(--shadow-sm);
@@ -85,17 +85,13 @@ body {
   align-items: center;
   gap: 8px;
   flex: 1;
+  min-width: 0;
 }
 
-.header-floating-actions {
-  position: fixed;
-  top: 10px;
-  right: 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  z-index: 1010;
-  transform: translateZ(0);
+.app-header button {
+  flex: none;
+  height: 44px;
+  white-space: nowrap;
 }
 
 .project-selector label {
@@ -105,7 +101,10 @@ body {
 }
 
 .project-selector select {
-  max-width: 200px;
+  width: 100%;
+  min-width: 0;
+  max-width: 480px;
+  text-overflow: ellipsis;
   padding: 6px 10px;
   border-radius: var(--radius-sm);
   border: none;
@@ -119,8 +118,7 @@ body {
   background: rgba(255, 255, 255, 0.15);
   border: 1px solid rgba(255, 255, 255, 0.3);
   color: white;
-  width: 32px;
-  height: 32px;
+  width: 44px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -1352,10 +1350,8 @@ tfoot td {
    レスポンシブ調整
 ----------------------------- */
 @media (max-width: 600px) {
-  .header-floating-actions {
-    top: 8px;
-    right: 12px;
-    gap: 6px;
+  .app-header {
+    padding: 0 8px;
   }
 
   .btn-icon {
