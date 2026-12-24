@@ -6,8 +6,7 @@ const splitCalc = (() => {
   const resume=get('resumeCalc'), cards=get('calcCurves');
   let picking=false;
   function refresh() {
-    if (!body.classList.contains('split-open')) return;
-    if (!picking) return;
+    if (!body.classList.contains('paired') && !picking) return;
     if (get('curve').classList.contains('active')) {
       const logs=registeredCurves();
       cards.replaceChildren();
@@ -107,7 +106,7 @@ const splitCalc = (() => {
   }
   grip.onpointerdown=e=>{e.preventDefault();grip.setPointerCapture(e.pointerId);};
   grip.onpointermove=e=>{
-    if(grip.hasPointerCapture(e.pointerId)) height(panel.getBoundingClientRect().bottom-e.clientY+8);
+    if(!body.classList.contains('paired') && grip.hasPointerCapture(e.pointerId)) height(panel.getBoundingClientRect().bottom-e.clientY+8);
   };
   grip.onkeydown=e=>{
     if (['ArrowUp','ArrowDown'].includes(e.key)) {

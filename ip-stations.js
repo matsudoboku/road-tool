@@ -406,6 +406,7 @@ function editCurve(log, index, projectKey) {
     if (keyOfActive() === projectKey) {
       renderCurveCards(document.getElementById("pointCurveInfo"), store[projectKey], projectKey);
       splitCalc.refresh();
+      panes.curvesChanged();
       refreshStationForm(index);
     }
     updateLogTab();

@@ -10,7 +10,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>道路ツール</title>
-  <link rel="stylesheet" href="style.css?v=ip8">
+  <link rel="stylesheet" href="style.css?v=ip9">
   <!-- 視認性向上のためGoogle Fonts (Noto Sans JP) を利用（任意） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -77,6 +77,9 @@
   </nav>
 
   <main class="main-content">
+    <select class="pane-select" id="paneA" aria-label="左・上の画面"></select>
+    <div id="divider" role="separator" tabindex="0" aria-label="画面の分割位置"></div>
+    <select class="pane-select" id="paneB" aria-label="右・下の画面"></select>
 
     <!-- 工事設定 -->
     <div id="project" class="container active">
@@ -750,6 +753,12 @@
   </dialog>
 
   <div class="quick-actions">
+    <div id="pairTools">
+      <button id="pairToggle">▥ 2画面</button>
+      <button id="pairSwap">⇄ 入替</button>
+      <button id="pairSave">☆ 保存</button>
+      <select id="pairList" aria-label="お気に入りを開く"></select>
+    </div>
     <strong id="pageName"></strong><button id="lastPage" hidden></button>
     <span id="vm_status" role="status"></span>
     <button id="vm_recordFab" class="vm-record-fab is-hidden" onclick="vm_toggleRecording()" aria-label="連続録音開始">
@@ -857,8 +866,8 @@
       </div>
     </form>
   </dialog>
-  <script src="ip-stations.js?v=ip8"></script>
-  <script src="plan.js?v=ip8"></script>
+  <script src="ip-stations.js?v=ip9"></script>
+  <script src="plan.js?v=ip9"></script>
   <div id="exitHint" role="status" hidden>もう一度戻るとアプリを離れます</div>
   <nav id="dock" aria-label="下部メニュー"></nav>
   <dialog id="menuSheet">
@@ -867,9 +876,10 @@
     <p id="menuNotice" role="status"></p>
     <button id="editDock">下部メニューを編集</button>
   </dialog>
-  <script src="navigation.js?v=ip8"></script>
-  <script src="main.js?v=ip8"></script>
-  <script src="split.js?v=ip8"></script>
+  <script src="navigation.js?v=ip9"></script>
+  <script src="main.js?v=ip9"></script>
+  <script src="split.js?v=ip9"></script>
+  <script src="panes.js?v=ip9"></script>
 </body>
 
 </html>

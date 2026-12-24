@@ -494,6 +494,7 @@ function initTabPreferences() {
     }
     document.getElementById("stationShortcut").hidden = disabled.includes("stations");
     roadNav.refresh();
+    panes.preferences();
     if (!saveChanges) return;
     try {
       localStorage.setItem(key, JSON.stringify(disabled));
@@ -511,6 +512,7 @@ function initTabPreferences() {
 }
 
 function switchTab(tabId) {
+  if (panes.enabled) return panes.change(tabId);
   roadNav.leave(tabId);
   if (tabId !== "cross") vm_stopRecording();
   // タブとコンテナ両方のactiveを一度クリア
@@ -525,22 +527,23 @@ function switchTab(tabId) {
     strip.scrollLeft = tabBtn.offsetLeft - (strip.clientWidth - tabBtn.offsetWidth) / 2;
   }
   if (tabCont) tabCont.classList.add("active");
+  preparePage(tabId);
+  roadNav.refresh(true);
+  splitCalc.refresh();
+  document.getElementById("vm_recordFab").classList.toggle("is-hidden",tabId !== "cross");
+}
+
+function preparePage(tabId) {
   if (tabId === "stations") refreshStationForm();
   if (tabId === "plan") renderPlan();
   if (tabId === "log") updateLogTab();
   if (tabId === "memo") loadMemo();
   if (tabId === "todo-tab") loadTodoList();
-  roadNav.refresh(true);
-  splitCalc.refresh();
-
-  // ボイスメモ録音ボタンの表示制御
-  const vmFab = document.getElementById("vm_recordFab");
-  if (vmFab) {
-    if (tabId === "cross") {
-      vmFab.classList.remove("is-hidden");
-    } else {
-      vmFab.classList.add("is-hidden");
-    }
+  if (tabId === "drawing") {
+    setDrawMode("line");
+    setupDrawingCanvas();
+    redraw();
+    showDrawingLog();
   }
 }
 
@@ -967,6 +970,7 @@ function savePointSettings() {
   if (!project) return;
   project.points = readPointRows();
   updatePointSelect();
+  panes.pointsChanged();
   const status = document.getElementById("pointStatus");
   try {
     save();
@@ -2417,12 +2421,11 @@ function setupDrawingCanvas() {
   function xy(e) {
     const rect = canvas.getBoundingClientRect();
 
-    if (e.touches) { // タッチ端末
-      let t = e.touches[0] || e.changedTouches[0];
-      return { x: t.clientX - rect.left, y: t.clientY - rect.top };
-    } else {
-      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    }
+    const point=e.touches ? (e.touches[0] || e.changedTouches[0]) : e;
+    return {
+      x:(point.clientX-rect.left)*canvas.width/rect.width,
+      y:(point.clientY-rect.top)*canvas.height/rect.height
+    };
   }
   canvas.onmousedown = function (e) {
     let pos = xy(e);
@@ -2598,20 +2601,6 @@ function setupDrawingCanvas() {
     canvas.onclick = null;
   }
 }
-// 図形タブを開いた時だけキャンバス初期化＆記録表示
-const _oldSwitchTab = switchTab;
-switchTab = function (tabId) {
-  _oldSwitchTab(tabId);
-  if (tabId === "drawing") {
-    setDrawMode("line");
-    drawObjects = [];
-    currentX = null;
-    currentY = null;
-    setupDrawingCanvas();
-    redraw();
-    showDrawingLog();
-  }
-};
 let curveResultObj = null; // グローバル変数
 
 function dmsToDecimal(dms) {
@@ -2796,6 +2785,7 @@ function registerCurve() {
   localStorage.setItem("curveLogs3", JSON.stringify(allLogs));
   document.getElementById("pointCurveInfo").classList.add("is-hidden");
   splitCalc.refresh();
+  panes.curvesChanged();
   curveResultObj = null;
   document.getElementById('curveResult').innerHTML = "登録しました。";
   document.getElementById('ipno').value = "";
