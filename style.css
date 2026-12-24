@@ -2005,3 +2005,13 @@ body.mobile-keypad-visible .main-content {
 #editPreview { background: #eaf4ff; padding: 10px; border-radius: 8px; }
 #stationForm button:disabled { opacity: .45; }
 #stationForm #ecHint { font-size: 13px; }
+
+#planView {display:block;width:100%;height:clamp(260px,45dvh,650px);touch-action:none;border:1px solid #aac6da;border-radius:10px;background:#f7fbff;box-sizing:border-box}
+#plan .planTools,#planLinks div {display:flex;gap:6px;margin:8px 0;align-items:center;flex-wrap:wrap}
+#plan button,#plan select {width:auto;min-width:44px;min-height:44px;margin:0;padding:6px 10px;font-size:16px;border:1px solid #9cbdd8;border-radius:8px;background:white;color:#104d87}
+#plan select,#plan .planTools:first-child button {flex:1;min-width:0}
+#plan button[aria-pressed=true] {background:#1456a5;color:white}
+#plan summary {cursor:pointer;padding:10px 0;color:#1456a5}
+#planLinks strong {width:100%}
+#planHint,#planInfo {font-size:14px;line-height:1.6;margin:6px 0;color:#274663}
+#planDistance:not(:empty) {padding:10px;border-radius:8px;background:#f2eaff;color:#562687;font-weight:bold;margin:6px 0}

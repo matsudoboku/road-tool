@@ -515,6 +515,7 @@ function switchTab(tabId) {
   document.querySelector(".main-content").scrollTop = 0;
   if (tabCont) tabCont.classList.add("active");
   if (tabId === "stations") refreshStationForm();
+  if (tabId === "plan") renderPlan();
   if (tabId === "log") updateLogTab();
   if (tabId === "memo") loadMemo();
   if (tabId === "todo-tab") loadTodoList();
@@ -996,6 +997,7 @@ function clearPointSettings() {
 }
 
 function loadPointSettings() {
+  if (document.querySelector("#plan.active")) renderPlan();
   refreshStationForm();
   const tbody = document.querySelector("#pointTable tbody");
   tbody.replaceChildren();
