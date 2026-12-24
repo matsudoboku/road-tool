@@ -1,6 +1,16 @@
+// 旧版の保存値に残った浮動小数点誤差だけを除き、実際の小数第4位は残す。
+function cleanDistance(raw) {
+  const text = String(raw ?? "").trim();
+  if (!/^-?\d+\.\d{4,}$/.test(text)) return text;
+  const value = Number(text);
+  const rounded = Number(value.toFixed(3));
+  const tolerance = Math.min(1e-9, 8 * Number.EPSILON * Math.max(1, Math.abs(value)));
+  return Math.abs(value - rounded) <= tolerance ? String(rounded) : text;
+}
+
 // 登録値を mm にそろえ、追距を確定してから隣接する行の差を取る。
 function distanceMm(raw, name) {
-  const text = String(raw ?? "").trim().replace(/(\.\d{3})0+$/, "$1");
+  const text = cleanDistance(raw).replace(/(\.\d{3})0+$/, "$1");
   const mm = Math.round(Number(text) * 1000);
   if (!/^(?:\d+(?:\.\d{0,3})?|\.\d{1,3})$/.test(text) || !Number.isSafeInteger(mm)) {
     throw new Error(name + "は0以上の数値で小数第3位まで入力してください。");
@@ -99,7 +109,7 @@ function initStationForm() {
       document.getElementById("ecHint").textContent = "";
       if (target === fields.ecPoint) {
         const point = getActiveProject()?.points[target.value];
-        setStationValue(fields.ecStart, point?.tsuikyo);
+        setStationValue(fields.ecStart, cleanDistance(point?.tsuikyo));
         if (!fields.fromNo.value && point) setStationValue(fields.fromNo, ecNumber(point));
         ecMode = point ? "selected" : "manual";
       } else {
@@ -131,10 +141,11 @@ function refreshECChoices() {
   const old = select.selectedOptions[0]?.text;
   select.replaceChildren(new Option("手入力", ""));
   points.forEach((row,i) => {
-    if (String(row.tsuikyo ?? "").trim() === "") return;
-    const option = new Option([row.point, row.note, row.tsuikyo + " m"].filter(Boolean).join("　"), i);
+    const distance = cleanDistance(row.tsuikyo);
+    if (!distance) return;
+    const option = new Option([row.point, row.note, distance + " m"].filter(Boolean).join("　"), i);
     select.add(option);
-    if (option.text === old && fields.ecStart.value === String(row.tsuikyo)) option.selected = true;
+    if (option.text === old && fields.ecStart.value === distance) option.selected = true;
   });
 }
 function refreshStationForm(editedIndex = -1) {
@@ -327,7 +338,7 @@ function appendStations({rows, ec}) {
 }
 
 if (typeof document !== "undefined") initStationForm();
-if (typeof module !== "undefined") module.exports = { calculateStations };
+if (typeof module !== "undefined") module.exports = { calculateStations, cleanDistance };
 
 function curveAngle(log) {
   const raw = String(log.iaStr ?? log.ia ?? "").normalize("NFKC").trim();
@@ -416,7 +427,7 @@ function matchPreviousEC() {
   ecMode = "auto";
   if (matches.length === 1) {
     fields.ecPoint.value = String(matches[0].i);
-    setStationValue(fields.ecStart, matches[0].row.tsuikyo);
+    setStationValue(fields.ecStart, cleanDistance(matches[0].row.tsuikyo));
     hint.textContent = "";
   } else {
     hint.textContent = matches.length > 1 ? "EC." + number + " が複数あります。測点表から選んでください。" :

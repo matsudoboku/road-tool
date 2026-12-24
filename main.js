@@ -848,7 +848,10 @@ function addPointRow(data = {}, index = -1) {
   markForMobileNumericKeypad(tankyoInput);
   markForMobileNumericKeypad(tsuikyoInput);
   const inputs = row.querySelectorAll("input");
-  pointFields.forEach((field, i) => inputs[i].value = data[field] ?? "");
+  pointFields.forEach((field, i) => {
+    inputs[i].value = field === "tankyo" || field === "tsuikyo"
+      ? cleanDistance(data[field]) : data[field] ?? "";
+  });
   const remove = document.createElement("button");
   remove.type = "button";
   remove.className = "point-remove";
@@ -1057,9 +1060,9 @@ function applyRegisteredPointToRow(pointInput, tankyoInput, tsuikyoInput, afterU
   if (!pointInput || !tankyoInput || !tsuikyoInput) return;
   const registered = findRegisteredPoint(pointInput.value);
   if (!registered) return;
-  if (registered.tankyo !== undefined) tankyoInput.value = registered.tankyo || "";
+  if (registered.tankyo !== undefined) tankyoInput.value = cleanDistance(registered.tankyo);
   if (!tsuikyoInput.readOnly && registered.tsuikyo !== undefined) {
-    tsuikyoInput.value = registered.tsuikyo || "";
+    tsuikyoInput.value = cleanDistance(registered.tsuikyo);
   }
   if (typeof afterUpdate === "function") afterUpdate();
 }

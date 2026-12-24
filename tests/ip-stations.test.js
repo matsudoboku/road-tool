@@ -41,3 +41,14 @@ test("IP番号が両方空欄でも直接入力でき、異なる登録の同番
   assert.equal(calculateStations({...a,ipNo:""}, {...b,ipNo:""},"100","125","20",true).gap,65000);
   assert.throws(()=>run("100",{...b,ipNo:"ＩＰ２"}), /同じIP/);
 });
+test("旧版の測点から追距を取り込む際は浮動小数点の誤差だけを除く", () => {
+  const {cleanDistance} = require("../ip-stations.js");
+  for (const [raw, result] of [
+    ["55.68000000000001","55.68"], ["60.00000000000001","60"],
+    ["65.91000000000001","65.91"], ["71.47500000000001","71.475"],
+    ["59.99999999999999","60"], ["55.6801","55.6801"], ["",""], [0,"0"]
+  ]) assert.equal(cleanDistance(raw), result);
+  assert.equal(calculateStations({ipNo:"2",tl:"2.850"},{ipNo:"3",tl:"5.575",cl:"11.131"},
+    "18.65","55.68000000000001","20",true).bc,65905);
+  assert.throws(() => calculateStations(a,b,"100","55.6801","20",true), /小数第3位/);
+});
