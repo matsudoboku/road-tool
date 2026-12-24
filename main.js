@@ -835,6 +835,15 @@ function setupAutoAppendRow(tableSelector, addRowFn) {
   tbody.addEventListener("input", handler);
   tbody.addEventListener("change", handler);
 }
+// 距離(m)の加減算で生じた浮動小数点の端数だけを除く。
+// 差が元の値の丸め誤差を超える場合は、入力の精度を維持する。
+function addDistance(a, b) {
+  const value = a + b;
+  const rounded = Number(value.toFixed(9));
+  const tolerance = 4 * Number.EPSILON * Math.max(Math.abs(a), Math.abs(b), Math.abs(value));
+  return Math.abs(value - rounded) <= tolerance ? rounded : value;
+}
+
 function updatePointTable(changed) {
   const rows = document.querySelectorAll('#pointTable tbody tr');
   let prevTsui = 0;
@@ -853,23 +862,23 @@ function updatePointTable(changed) {
       if (tankyoInput.value !== '') tankyoInput.value = '';
       tankyo = NaN; tsuikyo = NaN;
     } else if (changed === tankyoInput && !isNaN(tankyo)) {
-      const newTsui = (i === 0) ? tankyo : prevTsui + tankyo;
+      const newTsui = addDistance(prevTsui, tankyo);
       const cur = parseFloat(tsuikyoInput.value);
       if (isNaN(cur) || cur !== newTsui) tsuikyoInput.value = newTsui;
       tsuikyo = newTsui;
     } else if (changed === tsuikyoInput && !isNaN(tsuikyo)) {
-      const newTankyo = tsuikyo - prevTsui;
+      const newTankyo = addDistance(tsuikyo, -prevTsui);
       const cur = parseFloat(tankyoInput.value);
       if (isNaN(cur) || cur !== newTankyo) tankyoInput.value = newTankyo;
       tankyo = newTankyo;
     } else {
       if (!isNaN(tankyo)) {
-        const newTsui = (i === 0) ? tankyo : prevTsui + tankyo;
+        const newTsui = addDistance(prevTsui, tankyo);
         const cur = parseFloat(tsuikyoInput.value);
         if (isNaN(cur) || cur !== newTsui) tsuikyoInput.value = newTsui;
         tsuikyo = newTsui;
       } else if (!isNaN(tsuikyo)) {
-        const newTankyo = tsuikyo - prevTsui;
+        const newTankyo = addDistance(tsuikyo, -prevTsui);
         const cur = parseFloat(tankyoInput.value);
         if (isNaN(cur) || cur !== newTankyo) tankyoInput.value = newTankyo;
         tankyo = newTankyo;
@@ -1108,7 +1117,7 @@ function calculateLong(skipPrompt = false) {
   rows.forEach((row, i) => {
     const cells = row.querySelectorAll("input");
     const tankyo = parseFloat(cells[3].value) || 0;
-    let tsui = (i === 0) ? tankyo : (prevTsui + tankyo);
+    let tsui = addDistance(prevTsui, tankyo);
     safeSet(cells[4], tankyo === 0 ? "" : tsui.toString());
     prevTsui = tsui;
 
@@ -1266,7 +1275,7 @@ function updatePavementTable() {
     const inputs = row.querySelectorAll('input');
     // 順番：[測点, 単距, 追距, 幅員, 平均幅員, 面積]
     const tankyo = parseFloat(inputs[1].value) || 0;  // 単距
-    let tsuikyo = (i === 0) ? tankyo : (prevTsuikyo + tankyo);
+    let tsuikyo = addDistance(prevTsuikyo, tankyo);
     inputs[2].value = tankyo ? tsuikyo : '';          // 追距
     prevTsuikyo = tsuikyo;
 
