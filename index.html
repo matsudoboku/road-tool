@@ -10,7 +10,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>道路ツール</title>
-  <link rel="stylesheet" href="style.css?v=distance1">
+  <link rel="stylesheet" href="style.css?v=ip1">
   <!-- 視認性向上のためGoogle Fonts (Noto Sans JP) を利用（任意） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,6 +63,7 @@
       <button class="tab" data-tab="cross" onclick="switchTab('cross')">横断測量</button>
       <button class="tab" data-tab="long" onclick="switchTab('long')">縦断測量</button>
       <button class="tab" data-tab="curve" onclick="switchTab('curve')">道路曲線</button>
+      <button class="tab" data-tab="stations" onclick="switchTab('stations')">IP間・測点</button>
       <button class="tab" data-tab="pavement" onclick="switchTab('pavement')">舗装計算</button>
       <button class="tab" data-tab="heron" onclick="switchTab('heron')">ヘロン</button>
       <button class="tab" data-tab="vcurve" onclick="switchTab('vcurve')">縦断曲線</button>
@@ -150,6 +151,7 @@
               <tbody></tbody>
             </table>
           </div>
+          <button class="btn btn-outline full-width" onclick="switchTab('stations')">IP間・測点計算</button>
           <div id="pointCurveInfo" class="result-area mt-2 is-hidden"></div>
         </div>
         <div id="point-manual-actions" class="card-footer">
@@ -287,6 +289,44 @@
       </div>
     </div>
 
+    <div id="stations" class="container">
+      <div class="card">
+        <div class="card-header"><h2>IP間・測点計算</h2></div>
+        <div class="card-body">
+          <form id="stationForm">
+            <label>前のIP<select name="fromIP"></select></label>
+            <label>次のIP<select name="toIP"></select></label>
+            <label class="ip-shape">曲線の向き（模式図）
+              <select name="shape">
+                <option value="lr">S字　左 → 右</option>
+                <option value="rl">S字　右 → 左</option>
+                <option value="ll">同方向　左 → 左</option>
+                <option value="rr">同方向　右 → 右</option>
+              </select>
+            </label>
+            <small id="stationHint"></small>
+            <label>IP間水平距離 (m)<input type="text" name="ipLength" inputmode="decimal"></label>
+            <label>前のEC追距 (m)<input type="text" name="ecStart" inputmode="decimal"></label>
+            <label>測点間隔 (m)<input type="text" name="spacing" inputmode="decimal" value="20"></label>
+            <label><input type="checkbox" name="regular" checked> 通常測点を挿入</label>
+          </form>
+          <svg id="stationDiagram" viewBox="0 0 320 116" role="img" aria-label="共通接線と曲線の位置関係（模式図）">
+            <path stroke="#708398" stroke-dasharray="4 3" fill="none"/>
+            <path stroke="#1061bc" stroke-width="3" fill="none"/>
+            <path stroke="#00835a" stroke-width="5"/>
+            <g text-anchor="middle" font-size="13" fill="#214261">
+              <text x="39" y="53">前IP</text><text x="281" y="53">次IP</text>
+              <text x="160" y="34" fill="#00835a">直線区間</text>
+              <text x="106" y="78">EC</text><text x="214" y="78">BC</text>
+              <text x="75" y="108">前のTL</text><text x="245" y="108">次のTL</text>
+            </g>
+          </svg>
+          <div id="stationOutput" aria-live="polite"></div>
+          <small>共通接線でつながる単曲線用（緩和曲線を除く）。登録値を使用し、CL/2が未登録の場合はCLの半分をmm単位に四捨五入します。追距0をNo.0とします。</small>
+        </div>
+      </div>
+    </div>
+
     <!-- 道路曲線計算 -->
     <div id="curve" class="container text-center-container">
       <div class="card">
@@ -304,7 +344,9 @@
               <input type="number" id="ia" placeholder="331900">
             </div>
             <div class="input-group">
-              <label>R (半径)</label>
+              <label for="curveBasis">計算の基準</label>
+              <select id="curveBasis"><option value="r">R（半径）から計算</option><option value="tl">TL（接線長）から計算</option></select>
+              <label id="curveLengthLabel" for="r">R（半径）m</label>
               <input type="number" id="r" placeholder="半径 m">
             </div>
           </div>
@@ -744,7 +786,8 @@
     </div>
   </div>
 
-  <script src="main.js?v=distance1"></script>
+  <script src="ip-stations.js?v=ip1"></script>
+  <script src="main.js?v=ip1"></script>
 </body>
 
 </html>
