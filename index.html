@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>道路ツール</title>
-  <link rel="stylesheet" href="style.css?v=ip6">
+  <link rel="stylesheet" href="style.css?v=ip7">
   <!-- 視認性向上のためGoogle Fonts (Noto Sans JP) を利用（任意） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -98,7 +98,8 @@
       </div>
 
       <details class="card" id="tabPreferences">
-        <summary>表示するタブを選択</summary>
+        <summary>表示する機能・下部メニュー</summary>
+          <button type="button" class="btn btn-outline" onclick="roadNav.edit()">下部メニューを編集</button>
         <div class="card-body">
           <p class="text-sm text-muted">工事設定は常に表示されます。この端末の全工事に共通の設定です。</p>
           <div id="tabChoices"></div>
@@ -686,13 +687,23 @@
   <!-- 電卓 (モーダル) -->
   <div id="calc" class="container calc-modal">
     <div class="calc-wrapper">
-      <input id="calcDisplay" type="text" readonly class="calc-display">
+      <div class="calc-head">関数電卓　DEG（度）<button onclick="closeCalcModal()" aria-label="電卓を閉じる">×</button></div>
+      <div class="calc-screen">
+        <textarea id="calcDisplay" rows="2" inputmode="none" spellcheck="false" aria-label="算式" placeholder="0"></textarea>
+        <output id="calcResult" aria-live="polite"></output>
+      </div>
       <div class="calc-body">
         <div class="calc-top">
+          <button onclick="moveCalc(-1)" aria-label="左へ">◀</button>
+          <button onclick="moveCalc(1)" aria-label="右へ">▶</button>
           <button class="btn-calc danger-text" onclick="clearCalc()">AC</button>
           <button class="btn-calc" onclick="backspaceCalc()">⌫</button>
         </div>
         <div class="calc-grid">
+          <button onclick="appendCalc('sin(')">sin</button>
+          <button onclick="appendCalc('cos(')">cos</button>
+          <button onclick="appendCalc('tan(')">tan</button>
+          <button onclick="appendCalc('√(')">√</button>
           <button onclick="appendCalc('7')">7</button>
           <button onclick="appendCalc('8')">8</button>
           <button onclick="appendCalc('9')">9</button>
@@ -710,10 +721,12 @@
 
           <button onclick="appendCalc('0')">0</button>
           <button onclick="appendCalc('.')">.</button>
-          <button class="func" onclick="copyCalc()">Copy</button>
+          <button class="func" onclick="copyCalc()">コピー</button>
           <button class="op" onclick="appendCalc('+')">+</button>
         </div>
         <div class="calc-parens">
+          <button onclick="appendCalc('Ans')">Ans</button>
+          <button onclick="appendCalc('π')">π</button>
           <button class="func" onclick="appendCalc('(')">(</button>
           <button class="func" onclick="appendCalc(')')">)</button>
         </div>
@@ -728,6 +741,7 @@
   <div id="calcOverlay" class="calc-overlay" onclick="closeCalcModal()"></div>
 
   <div class="quick-actions">
+    <strong id="pageName"></strong><button id="lastPage" hidden></button>
     <span id="vm_status" role="status"></span>
     <button id="vm_recordFab" class="vm-record-fab is-hidden" onclick="vm_toggleRecording()" aria-label="連続録音開始">
       <span class="record-icon"></span>
@@ -834,9 +848,18 @@
       </div>
     </form>
   </dialog>
-  <script src="ip-stations.js?v=ip6"></script>
-  <script src="plan.js?v=ip6"></script>
-  <script src="main.js?v=ip6"></script>
+  <script src="ip-stations.js?v=ip7"></script>
+  <script src="plan.js?v=ip7"></script>
+  <div id="exitHint" role="status" hidden>もう一度戻るとアプリを離れます</div>
+  <nav id="dock" aria-label="下部メニュー"></nav>
+  <dialog id="menuSheet">
+    <header><strong id="sheetTitle">機能一覧</strong><button id="closeSheet" aria-label="閉じる">×</button></header>
+    <div id="menuItems"></div>
+    <p id="menuNotice" role="status"></p>
+    <button id="editDock">下部メニューを編集</button>
+  </dialog>
+  <script src="navigation.js?v=ip7"></script>
+  <script src="main.js?v=ip7"></script>
 </body>
 
 </html>

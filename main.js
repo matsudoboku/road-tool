@@ -161,7 +161,11 @@ function showMobileNumericKeypad(input) {
 }
 
 function revealKeypadTarget() {
-  if (!mobileKeypadTarget || !compactTables.matches) return;
+  if (!mobileKeypadTarget) return;
+  if (!compactTables.matches) {
+    mobileKeypadTarget.scrollIntoView({block:"nearest",inline:"nearest"});
+    return;
+  }
   const main = document.querySelector(".main-content");
   main.style.setProperty("--pad-height", mobileKeypadRoot.offsetHeight + "px");
   const field = mobileKeypadTarget.getBoundingClientRect();
@@ -231,8 +235,13 @@ function initializeMobileNumericKeypad() {
   mobileKeypadRoot.addEventListener("pointercancel", releasePressedState);
   mobileKeypadRoot.addEventListener("pointerleave", releasePressedState);
 
+  // Pointer activation opens on click so resizing the table cannot move the hit target.
+  let pointerField;
+  document.addEventListener("pointerdown", e => { pointerField = e.target; }, true);
+  document.addEventListener("keydown", () => { pointerField = null; }, true);
   document.addEventListener("focusin", (event) => {
     if (isMobileKeypadTarget(event.target)) {
+      if (event.target === pointerField) return;
       showMobileNumericKeypad(event.target);
     } else if (!event.target.closest("#mobileNumericKeypad, #point-manual-actions button, .point-remove")) {
       hideMobileNumericKeypad();
@@ -483,6 +492,7 @@ function initTabPreferences() {
       if (tab.hidden) disabled.push(tab.dataset.tab);
     }
     document.getElementById("stationShortcut").hidden = disabled.includes("stations");
+    roadNav.refresh();
     if (!saveChanges) return;
     try {
       localStorage.setItem(key, JSON.stringify(disabled));
@@ -500,6 +510,7 @@ function initTabPreferences() {
 }
 
 function switchTab(tabId) {
+  roadNav.leave(tabId);
   if (tabId !== "cross") vm_stopRecording();
   // タブとコンテナ両方のactiveを一度クリア
   document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
@@ -512,13 +523,13 @@ function switchTab(tabId) {
     const strip = tabBtn.parentElement;
     strip.scrollLeft = tabBtn.offsetLeft - (strip.clientWidth - tabBtn.offsetWidth) / 2;
   }
-  document.querySelector(".main-content").scrollTop = 0;
   if (tabCont) tabCont.classList.add("active");
   if (tabId === "stations") refreshStationForm();
   if (tabId === "plan") renderPlan();
   if (tabId === "log") updateLogTab();
   if (tabId === "memo") loadMemo();
   if (tabId === "todo-tab") loadTodoList();
+  roadNav.refresh(true);
 
   // ボイスメモ録音ボタンの表示制御
   const vmFab = document.getElementById("vm_recordFab");
@@ -2178,7 +2189,7 @@ window.onload = () => {
   setupAutoAppendRow("#heronTable", addHeronRow);
   updateLogTab();
   initCrossDirectionControls();
-  switchTab('project');
+  roadNav.start();
   loadDraftInputs();
   loadTodoList();
   initializeQuickMemo();
@@ -2790,38 +2801,71 @@ function registerCurve() {
 }
 
 // --- 電卓機能 --- //
+const formula = document.getElementById('calcDisplay');
+const answer = document.getElementById('calcResult');
+const calcNotice = document.getElementById('calcMsg');
+let lastAnswer = null;
+function resetResult() {
+  answer.textContent = '';
+  calcNotice.textContent = '';
+}
+formula.addEventListener('input', resetResult);
+formula.addEventListener('keydown', event => {
+  if (event.key === 'Enter' || event.key === '=') {
+    event.preventDefault();
+    evaluateCalc();
+  }
+});
+function moveCalc(step) {
+  const pos = Math.max(0, formula.selectionStart + step);
+  formula.focus({preventScroll:true});
+  formula.setSelectionRange(pos,pos);
+  resetResult();
+}
 function appendCalc(v) {
-  document.getElementById('calcDisplay').value += v;
+  if (answer.textContent && formula.selectionStart === formula.value.length) {
+    formula.value = ['+','-','*','/'].includes(v) ? lastAnswer : '';
+  }
+  resetResult();
+  formula.focus({preventScroll:true});
+  formula.setRangeText(({'*':'×','/':'÷','-':'−'})[v] || v,formula.selectionStart,formula.selectionEnd,'end');
+  if (formula.selectionEnd === formula.value.length) formula.scrollTop = formula.scrollHeight;
 }
 function clearCalc() {
-  document.getElementById('calcDisplay').value = '';
+  formula.value = '';
+  resetResult();
 }
 function backspaceCalc() {
-  const display = document.getElementById('calcDisplay');
-  display.value = display.value.slice(0, -1);
+  const end = formula.selectionEnd;
+  const start = formula.selectionStart;
+  const token = formula.value.slice(0,start).match(/(?:sin\(|cos\(|tan\(|√\(|Ans|.)$/u);
+  formula.focus({preventScroll:true});
+  formula.setRangeText('',start === end && token ? start-token[0].length : start,end,'end');
+  resetResult();
 }
 function evaluateCalc() {
-  const display = document.getElementById('calcDisplay');
-  const msg = document.getElementById('calcMsg');
-  const expr = display.value;
-  msg.textContent = ''; try {
-    const parser = new CalcParser(expr);
-    const result = parser.parse();
-    display.value = result;
+  resetResult();
+  try {
+    const expr = formula.value.replaceAll('×','*').replaceAll('÷','/').replaceAll('−','-');
+    const result = new CalcParser(expr).parse();
+    if (!Number.isFinite(result)) throw Error('range');
+    lastAnswer = String(Number(result.toPrecision(15)));
+    answer.textContent = '= ' + lastAnswer;
+    answer.classList.toggle('long-answer',lastAnswer.length>10);
+    formula.setSelectionRange(formula.value.length,formula.value.length);
     return result;
-  } catch (e) {
-    display.value = 'Error';
-    msg.textContent = '無効な式です';
+  } catch (error) {
+    calcNotice.textContent = error.message==='range' ? '計算範囲または定義域を確認してください' : '算式を確認してください';
     return null;
   }
 }
 
 function copyCalc() {
-  const text = document.getElementById('calcDisplay').value;
+  const text = answer.textContent ? lastAnswer : formula.value;
   const msg = document.getElementById('calcMsg');
   if (!text) { msg.textContent = 'コピー対象がありません'; return; }
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).catch(() => {
+    navigator.clipboard.writeText(text).then(() => { msg.textContent = "コピーしました"; }).catch(() => {
       msg.textContent = 'コピーできませんでした';
     });
   } else {
@@ -2891,6 +2935,25 @@ class CalcParser {
       const val = this.parseFactor();
       return ch === '-' ? -val : val;
     }
+    if (ch === 'π') { this.pos++; return Math.PI; }
+    if (this.str.startsWith('Ans',this.pos)) {
+      if (lastAnswer === null) throw Error('answer');
+      this.pos += 3;
+      return Number(lastAnswer);
+    }
+    const fn = /^(sin|cos|tan|√)\(/.exec(this.str.slice(this.pos));
+    if (fn) {
+      this.pos += fn[1].length;
+      const x = this.parseFactor();
+      if (fn[1] === '√') {
+        if (x < 0) throw Error('range');
+        return Math.sqrt(x);
+      }
+      const degrees = x % 360;
+      if (fn[1] === 'tan' && Math.abs(degrees % 180) === 90) throw Error('range');
+      if (fn[1] === 'cos' ? Math.abs(degrees % 180) === 90 : degrees % 180 === 0) return 0;
+      return Math[fn[1]](degrees * Math.PI / 180);
+    }
     if (ch === '(') {
       this.pos++;
       const val = this.parseExpression();
@@ -2903,13 +2966,10 @@ class CalcParser {
   }
   parseNumber() {
     this.skip();
-    let start = this.pos;
-    if (this.peek() === '.') this.pos++;
-    while (/\d/.test(this.peek())) this.pos++;
-    if (this.peek() === '.') { this.pos++; while (/\d/.test(this.peek())) this.pos++; }
-    const substr = this.str.slice(start, this.pos);
-    if (!substr || /^\.?$/.test(substr)) throw new Error('number');
-    return parseFloat(substr);
+    const token = /^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(this.str.slice(this.pos));
+    if (!token) throw Error('number');
+    this.pos += token[0].length;
+    return Number(token[0]);
   }
 }
 
