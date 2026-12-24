@@ -10,7 +10,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>道路ツール</title>
-  <link rel="stylesheet" href="style.css?v=ip2">
+  <link rel="stylesheet" href="style.css?v=ip3">
   <!-- 視認性向上のためGoogle Fonts (Noto Sans JP) を利用（任意） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -96,6 +96,16 @@
         </div>
       </div>
 
+      <details class="card" id="tabPreferences">
+        <summary>表示するタブを選択</summary>
+        <div class="card-body">
+          <p class="text-sm text-muted">工事設定は常に表示されます。この端末の全工事に共通の設定です。</p>
+          <div id="tabChoices"></div>
+          <button type="button" id="showAllTabs" class="btn btn-outline full-width">すべて表示</button>
+          <small role="status" id="tabNotice"></small>
+        </div>
+      </details>
+
       <details class="card"><summary>バックアップと復元</summary>
         <div class="card">
           <div class="card-header">
@@ -151,7 +161,7 @@
               <tbody></tbody>
             </table>
           </div>
-          <button class="btn btn-outline full-width" onclick="switchTab('stations')">IP間・測点計算</button>
+          <button class="btn btn-outline full-width" id="stationShortcut" onclick="switchTab('stations')">IP間・測点計算</button>
           <div id="pointCurveInfo" class="result-area mt-2 is-hidden"></div>
         </div>
         <div id="point-manual-actions" class="card-footer">
@@ -793,8 +803,8 @@
     </div>
   </div>
 
-  <script src="ip-stations.js?v=ip2"></script>
-  <script src="main.js?v=ip2"></script>
+  <script src="ip-stations.js?v=ip3"></script>
+  <script src="main.js?v=ip3"></script>
 </body>
 
 </html>

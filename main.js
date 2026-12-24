@@ -459,6 +459,46 @@ function sidebarSwitchProject() {
   loadTodoList();
   draftReady = true;
 }
+function initTabPreferences() {
+  const key = "hiddenTabs";
+  const saved = safeParseJSON(localStorage.getItem(key), []);
+  const hidden = new Set(Array.isArray(saved) ? saved : []);
+  const choices = document.getElementById("tabChoices");
+  const notice = document.getElementById("tabNotice");
+  const tabs = document.querySelectorAll('.tab[data-tab]:not([data-tab="project"])');
+  const inputs = new Map();
+  for (const tab of tabs) {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = !hidden.has(tab.dataset.tab);
+    inputs.set(tab, input);
+    label.append(input, tab.textContent);
+    choices.append(label);
+  }
+  function apply(saveChanges) {
+    const disabled = [];
+    for (const [tab, input] of inputs) {
+      tab.hidden = !input.checked;
+      if (tab.hidden) disabled.push(tab.dataset.tab);
+    }
+    document.getElementById("stationShortcut").hidden = disabled.includes("stations");
+    if (!saveChanges) return;
+    try {
+      localStorage.setItem(key, JSON.stringify(disabled));
+      notice.textContent = "保存しました";
+    } catch {
+      notice.textContent = "設定を保存できませんでした。端末の空き容量を確認してください。";
+    }
+  }
+  choices.addEventListener("change", () => apply(true));
+  document.getElementById("showAllTabs").onclick = () => {
+    for (const input of inputs.values()) input.checked = true;
+    apply(true);
+  };
+  apply(false);
+}
+
 function switchTab(tabId) {
   if (tabId !== "cross") vm_stopRecording();
   // タブとコンテナ両方のactiveを一度クリア
@@ -2119,6 +2159,7 @@ document.querySelectorAll(".column-tabs").forEach(group => {
 });
 
 window.onload = () => {
+  initTabPreferences();
   renderProjectSelects();
   initializeCrossTable();
   clearLongTable();

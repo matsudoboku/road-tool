@@ -1973,3 +1973,25 @@ body.mobile-keypad-visible .main-content {
   overflow-wrap: anywhere;
 }
 #stationQuick:empty { display:none; }
+
+.tabbar .tab[hidden], #stationShortcut[hidden] { display: none; }
+#tabChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+#tabChoices label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+#tabChoices input { width: 20px; height: 20px; margin: 0; accent-color: var(--primary-color); }
+#tabChoices label:has(:checked) { background: #eaf4ff; color: var(--primary-color); border-color: #a7c9ef; }
+#tabNotice { color: var(--primary-color); }
