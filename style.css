@@ -1995,3 +1995,13 @@ body.mobile-keypad-visible .main-content {
 #tabChoices input { width: 20px; height: 20px; margin: 0; accent-color: var(--primary-color); }
 #tabChoices label:has(:checked) { background: #eaf4ff; color: var(--primary-color); border-color: #a7c9ef; }
 #tabNotice { color: var(--primary-color); }
+
+#stationForm input.station-auto { background: #eaf4ff; color: #103d70; }
+#ecHint:empty { display:none; }
+.ip-card button { grid-column: 1/-1; background: white; }
+#curveEditor { width: min(94vw, 420px); margin: auto; border: 0; border-radius: 14px; padding: 16px; color: var(--text-main); }
+#curveEditor::backdrop { background: #0b233888; }
+#curveEditor .btn-pair { justify-content: space-between; }
+#editPreview { background: #eaf4ff; padding: 10px; border-radius: 8px; }
+#stationForm button:disabled { opacity: .45; }
+#stationForm #ecHint { font-size: 13px; }

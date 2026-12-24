@@ -10,7 +10,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>道路ツール</title>
-  <link rel="stylesheet" href="style.css?v=ip3">
+  <link rel="stylesheet" href="style.css?v=ip4">
   <!-- 視認性向上のためGoogle Fonts (Noto Sans JP) を利用（任意） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -306,15 +306,19 @@
           <form id="stationForm">
             <label>前の曲線<select name="fromIP"></select></label>
             <label>次の曲線<select name="toIP"></select></label>
+            <button type="button" class="btn btn-outline" id="editFromCurve">前の曲線を編集</button>
+            <button type="button" class="btn btn-outline" id="editToCurve">次の曲線を編集</button>
             <label>前のIP番号（任意）<input type="text" name="fromNo" placeholder="例 2"></label>
             <label>次のIP番号（任意）<input type="text" name="toNo" placeholder="例 3"></label>
             <label>前のTL (m)<input type="text" name="fromTL" inputmode="decimal"></label>
             <label>次のTL (m)<input type="text" name="toTL" inputmode="decimal"></label>
-            <label>IP間水平距離 (m)<input type="text" name="ipLength" inputmode="decimal"></label>
             <label>次のCL (m)<input type="text" name="toCL" inputmode="decimal" placeholder="MC・EC用"></label>
-            <small id="stationHint">登録値を直接変更できます。元の道路曲線は変わりません。</small>
+            <label>次のCL/2 (m)<input type="text" name="toHalf" readonly></label>
+            <label class="ip-shape">IP間水平距離 (m)<input type="text" name="ipLength" inputmode="decimal"></label>
+            <small id="stationHint">水色は自動入力です。登録値は変更されません。</small>
             <label>測点表から選択<select name="ecPoint"></select></label>
             <label>前のEC追距 (m)<input type="text" name="ecStart" inputmode="decimal"></label>
+            <small class="ip-shape" id="ecHint" role="status"></small>
             <div id="stationQuick" role="status"></div>
             <label>測点間隔 (m)<input type="text" name="spacing" inputmode="decimal" value="20"></label>
             <label><input type="checkbox" name="regular" checked> 通常測点を挿入</label>
@@ -803,8 +807,23 @@
     </div>
   </div>
 
-  <script src="ip-stations.js?v=ip3"></script>
-  <script src="main.js?v=ip3"></script>
+  <dialog id="curveEditor" aria-labelledby="curveEditTitle">
+    <form id="editCurveForm" class="form-stack">
+      <h3 id="curveEditTitle">道路曲線を編集</h3>
+      <label>IP番号<input type="text" name="ipNo" placeholder="例 2"></label>
+      <label>IA（度分秒）<input type="text" inputmode="numeric" name="angle" placeholder="例 95440"></label>
+      <label>計算の基準<select name="basis"><option value="r">R（半径）</option><option value="tl">TL（接線長）</option></select></label>
+      <label>長さ (m)<input type="text" name="lengthM" inputmode="decimal"></label>
+      <div id="editPreview" role="status"></div>
+      <small>登録曲線を更新します。測点表に追加済みの単距・追距は変わりません。</small>
+      <div class="btn-pair">
+        <button type="button" class="btn btn-outline" onclick="this.closest('dialog').close()">キャンセル</button>
+        <button type="submit" class="btn btn-primary">更新する</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="ip-stations.js?v=ip4"></script>
+  <script src="main.js?v=ip4"></script>
 </body>
 
 </html>

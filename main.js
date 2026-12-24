@@ -1672,7 +1672,7 @@ function updateLogTab() {
     document.getElementById("logCurve").innerHTML = "";
   } else {
     logCurveCard.style.display = "";
-    renderCurveCards(document.getElementById("logCurve"), cArr);
+    renderCurveCards(document.getElementById("logCurve"), cArr, k);
   }
 
   const heronLogs = safeParseJSON(localStorage.getItem("heronLogs3"), {});
@@ -2627,20 +2627,14 @@ curveBasisInput.onchange = () => {
 };
 document.querySelector("#curve .form-stack").addEventListener("input", resetCurveResult);
 
-function calculateCurve() {
-  const ipNo = document.getElementById("ipno").value.trim();
-  const iaInput = document.getElementById("ia").value;
-  resetCurveResult();
-  const length = Number(document.getElementById("r").value);
+function curveGeometry(iaInput, length, fromTL) {
   const dms = Number(iaInput);
   if (!/^\d+$/.test(iaInput) || dms <= 0 || dms >= 1800000 ||
-      dms % 100 >= 60 || Math.floor(dms / 100) % 100 >= 60 || !(length > 0)) {
-    document.getElementById("curveResult").textContent = "IAは0°超180°未満、分・秒は0～59、長さは正の値を入力してください。";
-    return;
+      dms % 100 >= 60 || Math.floor(dms / 100) % 100 >= 60 || !(length > 0) || !Number.isFinite(length)) {
+    return null;
   }
   const iaDecimal = dmsToDecimal(dms);
   const iaRadHalf = (iaDecimal * Math.PI / 180) / 2;
-  const fromTL = curveBasisInput.value === "tl";
   const r = fromTL ? length / Math.tan(iaRadHalf) : length;
 
   const mc1Decimal = (180 - iaDecimal) / 2;
@@ -2677,6 +2671,21 @@ function calculateCurve() {
     };
   };
 
+  if (!Number.isFinite(r) || !Number.isFinite(r * Math.tan(iaRadHalf))) return null;
+  return {r, buildCurveRow, iaDecimal, fromTL};
+}
+
+function calculateCurve() {
+  const ipNo = document.getElementById("ipno").value.trim();
+  const iaInput = document.getElementById("ia").value;
+  resetCurveResult();
+  const length = Number(document.getElementById("r").value);
+  const result = curveGeometry(iaInput, length, curveBasisInput.value === "tl");
+  if (!result) {
+    document.getElementById("curveResult").textContent = "IAは0°超180°未満、分・秒は0～59、長さは正の値を入力してください。";
+    return;
+  }
+  const {r, buildCurveRow, iaDecimal, fromTL} = result;
   const baseRow = buildCurveRow(r, "R");
   const minusRow = buildCurveRow(r - 5, "R-5");
   const plusRow = buildCurveRow(r + 5, "R+5");
@@ -2752,6 +2761,7 @@ function registerCurve() {
   const k = keyOfActive();
   if (!allLogs[k]) allLogs[k] = [];
   allLogs[k].push({
+    basis: curveBasisInput.value,
     ipNo: curveResultObj.ipNo,
     iaStr: curveResultObj.iaStr,
     r: selectedResult.r,
