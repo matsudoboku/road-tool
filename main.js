@@ -483,6 +483,7 @@ function initTabPreferences() {
       if (tab.hidden) disabled.push(tab.dataset.tab);
     }
     document.getElementById("stationShortcut").hidden = disabled.includes("stations");
+    roadNav.refresh();
     if (!saveChanges) return;
     try {
       localStorage.setItem(key, JSON.stringify(disabled));
@@ -500,6 +501,7 @@ function initTabPreferences() {
 }
 
 function switchTab(tabId) {
+  roadNav.leave(tabId);
   if (tabId !== "cross") vm_stopRecording();
   // タブとコンテナ両方のactiveを一度クリア
   document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
@@ -512,13 +514,13 @@ function switchTab(tabId) {
     const strip = tabBtn.parentElement;
     strip.scrollLeft = tabBtn.offsetLeft - (strip.clientWidth - tabBtn.offsetWidth) / 2;
   }
-  document.querySelector(".main-content").scrollTop = 0;
   if (tabCont) tabCont.classList.add("active");
   if (tabId === "stations") refreshStationForm();
   if (tabId === "plan") renderPlan();
   if (tabId === "log") updateLogTab();
   if (tabId === "memo") loadMemo();
   if (tabId === "todo-tab") loadTodoList();
+  roadNav.refresh(true);
 
   // ボイスメモ録音ボタンの表示制御
   const vmFab = document.getElementById("vm_recordFab");

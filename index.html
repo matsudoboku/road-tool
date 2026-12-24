@@ -10,7 +10,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>道路ツール</title>
-  <link rel="stylesheet" href="style.css?v=ip6">
+  <link rel="stylesheet" href="style.css?v=ip7">
   <!-- 視認性向上のためGoogle Fonts (Noto Sans JP) を利用（任意） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -98,7 +98,8 @@
       </div>
 
       <details class="card" id="tabPreferences">
-        <summary>表示するタブを選択</summary>
+        <summary>表示する機能・下部メニュー</summary>
+          <button type="button" class="btn btn-outline" onclick="roadNav.edit()">下部メニューを編集</button>
         <div class="card-body">
           <p class="text-sm text-muted">工事設定は常に表示されます。この端末の全工事に共通の設定です。</p>
           <div id="tabChoices"></div>
@@ -728,6 +729,7 @@
   <div id="calcOverlay" class="calc-overlay" onclick="closeCalcModal()"></div>
 
   <div class="quick-actions">
+    <strong id="pageName"></strong><button id="lastPage" hidden></button>
     <span id="vm_status" role="status"></span>
     <button id="vm_recordFab" class="vm-record-fab is-hidden" onclick="vm_toggleRecording()" aria-label="連続録音開始">
       <span class="record-icon"></span>
@@ -834,9 +836,17 @@
       </div>
     </form>
   </dialog>
-  <script src="ip-stations.js?v=ip6"></script>
-  <script src="plan.js?v=ip6"></script>
-  <script src="main.js?v=ip6"></script>
+  <script src="ip-stations.js?v=ip7"></script>
+  <script src="plan.js?v=ip7"></script>
+  <nav id="dock" aria-label="下部メニュー"></nav>
+  <dialog id="menuSheet">
+    <header><strong id="sheetTitle">機能一覧</strong><button id="closeSheet" aria-label="閉じる">×</button></header>
+    <div id="menuItems"></div>
+    <p id="menuNotice" role="status"></p>
+    <button id="editDock">下部メニューを編集</button>
+  </dialog>
+  <script src="navigation.js?v=ip7"></script>
+  <script src="main.js?v=ip7"></script>
 </body>
 
 </html>
