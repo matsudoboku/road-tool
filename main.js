@@ -161,7 +161,11 @@ function showMobileNumericKeypad(input) {
 }
 
 function revealKeypadTarget() {
-  if (!mobileKeypadTarget || !compactTables.matches) return;
+  if (!mobileKeypadTarget) return;
+  if (!compactTables.matches) {
+    mobileKeypadTarget.scrollIntoView({block:"nearest",inline:"nearest"});
+    return;
+  }
   const main = document.querySelector(".main-content");
   main.style.setProperty("--pad-height", mobileKeypadRoot.offsetHeight + "px");
   const field = mobileKeypadTarget.getBoundingClientRect();
@@ -231,8 +235,13 @@ function initializeMobileNumericKeypad() {
   mobileKeypadRoot.addEventListener("pointercancel", releasePressedState);
   mobileKeypadRoot.addEventListener("pointerleave", releasePressedState);
 
+  // Pointer activation opens on click so resizing the table cannot move the hit target.
+  let pointerField;
+  document.addEventListener("pointerdown", e => { pointerField = e.target; }, true);
+  document.addEventListener("keydown", () => { pointerField = null; }, true);
   document.addEventListener("focusin", (event) => {
     if (isMobileKeypadTarget(event.target)) {
+      if (event.target === pointerField) return;
       showMobileNumericKeypad(event.target);
     } else if (!event.target.closest("#mobileNumericKeypad, #point-manual-actions button, .point-remove")) {
       hideMobileNumericKeypad();
@@ -2180,7 +2189,7 @@ window.onload = () => {
   setupAutoAppendRow("#heronTable", addHeronRow);
   updateLogTab();
   initCrossDirectionControls();
-  switchTab('project');
+  roadNav.start();
   loadDraftInputs();
   loadTodoList();
   initializeQuickMemo();

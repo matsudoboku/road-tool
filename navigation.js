@@ -29,11 +29,67 @@ const roadNav = (() => {
   const active = () => tabs.find(t=>t.classList.contains('active'));
   const pinned = () => [...new Set([...favorites,...defaults,...visible().map(t=>t.dataset.tab)])]
     .map(id=>visible().find(t=>t.dataset.tab===id)).filter(Boolean).slice(0,4);
+  // Keep browser Back inside the current app session. At the root allow
+  // a second Back to leave, without trapping the user in the app.
+  let replay=false, ready=false;
+  const standalone=matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  function record(id,method='pushState') {
+    history[method]({roadPage:id},'');
+  }
+  function start() {
+    const initial=visible().find(t=>t.dataset.tab===history.state?.roadPage);
+    const id=initial?.dataset.tab || 'project';
+    record(id,'replaceState');
+    switchTab(id);
+    ready=true;
+    if(standalone && id==='project'){
+      document.addEventListener('pointerdown',()=>{
+        if(active()?.dataset.tab==='project' && !history.state?.guard){
+          history.pushState({roadPage:'project',guard:true},'');
+        }
+      },{once:true,capture:true});
+    }
+  }
+  function closeLayer() {
+    const modal=document.querySelector('dialog[open]');
+    if(modal) modal.close();
+    else if(get('calc').classList.contains('modal-mode')) closeCalcModal();
+    else if(document.body.classList.contains('mobile-keypad-visible')) {
+      hideMobileNumericKeypad();
+      document.activeElement?.blur();
+    } else if(get('quickMemoPanel').classList.contains('is-open')) toggleQuickMemo(false);
+    else if(!get('projectSearchBar').classList.contains('is-hidden')) toggleProjectSearch();
+    else return false;
+    return true;
+  }
+  window.addEventListener('popstate',event=>{
+    if(!ready || !event.state?.roadPage)return;
+    const current=active()?.dataset.tab;
+    if(closeLayer() || (vm_session && !confirm('連続録音を停止して戻りますか？'))){
+      record(current);
+      return;
+    }
+    const target=visible().find(t=>t.dataset.tab===event.state.roadPage)?.dataset.tab || 'project';
+    if(current===target){
+      if(standalone && target==='project'){
+        const toast=get('exitHint');
+        toast.hidden=false;
+        setTimeout(()=>toast.hidden=true,3000);
+      }
+      return;
+    }
+    replay=true;
+    try { switchTab(target); } finally { replay=false; }
+  });
   function leave(id) {
     const current=active();
     if(!current)return;
     positions.set(current,main.scrollTop);
-    if(current.dataset.tab!==id) previous=current;
+    if(current.dataset.tab!==id) {
+      previous=current;
+      if(ready && !replay) record(id);
+      get('exitHint').hidden=true;
+    }
   }
   function button(tab,short,action) {
     const b=document.createElement('button');
@@ -103,5 +159,5 @@ const roadNav = (() => {
   }
   get('closeSheet').onclick=()=>sheet.close();
   sheet.onclick=e=>{if(e.target===sheet && e.clientY<sheet.getBoundingClientRect().top)sheet.close();};
-  return {leave,refresh,edit:()=>show(true)};
+  return {start,leave,refresh,edit:()=>show(true)};
 })();

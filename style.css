@@ -2046,3 +2046,40 @@ body.mobile-keypad-visible .main-content {top:var(--header-height)}
 #menuSheet #editDock {width:100%;color:#064bb3;font-size:16px}
 #menuSheet #editDock:disabled {opacity:.4}
 #menuNotice {font-size:14px;margin:8px 0}
+
+html,body,.main-content {overscroll-behavior-x:contain}
+#exitHint {position:fixed;bottom:calc(var(--dock-size) + 12px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#112c52;color:white;padding:10px;border-radius:12px;z-index:1800}
+@media (pointer:coarse) and (max-width:767px) {
+  #planView,#drawingCanvas {width:calc(100% - 24px);margin-inline:12px}
+  .quick-actions,#dock {padding-inline:10px}
+}
+@media (min-width:768px) {
+  .container {max-width:1200px;padding-inline:16px}
+  .main-content {padding-block:12px 24px}
+  #menuSheet {width:min(92%,760px);border-radius:24px;margin:auto;padding:24px}
+  #menuItems {grid-template-columns:repeat(5,1fr);gap:12px}
+  #menuItems button {height:94px;font-size:16px}
+  #dock button {font-size:15px}
+  .quick-actions {padding-inline:20px;gap:14px}
+  #pageName {font-size:20px}
+  #lastPage {font-size:16px;padding-inline:16px}
+  .container :is(input:not([type=checkbox],[type=radio]),select,textarea) {font-size:16px;min-height:44px}
+  .container .btn {min-height:44px}
+  #planView {height:52dvh}
+  #plan .planTools {gap:12px}
+  .survey-table th {position:sticky;top:0;z-index:5}
+}
+@media (min-width:769px) {
+  body.mobile-keypad-visible .main-content {bottom:0;right:min(42vw,480px);padding-bottom:16px}
+  .mobile-numeric-keypad {width:min(42vw,480px);right:0;max-height:calc(100dvh - var(--header-height));overflow:auto}
+  .mobile-keypad-visible .container {padding-inline:5px}
+  .mobile-keypad-visible .card-body {padding:4px}
+  .mobile-keypad-visible table :is(td,th) {padding-inline:2px}
+  .mobile-keypad-visible .table-wrapper {overflow:auto}
+}
+@media (min-width:1000px) {
+  #plan.active {display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:10px 20px;align-content:start}
+  #planView {grid-column:1;grid-row:1/10;height:calc(100dvh - 210px)}
+  #plan.active > :not(canvas) {grid-column:2}
+  #plan .planTools {margin:0}
+}
