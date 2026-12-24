@@ -30,3 +30,14 @@ test("重なり、同じIP、間隔0、登録値の矛盾を拒否", () => {
   assert.throws(() => run("100",b,"0"), /間隔/);
   assert.throws(() => run("100",{...b,cl2:"30"}), /一致/);
 });
+test("番号なしの登録とip3、追距の末尾のゼロを許容", () => {
+  const result = calculateStations({ipNo:"", tl:"2.850"}, {ipNo:"ip3",tl:"5.575",cl:"11.131"}, "18.65","55.6800","20",true);
+  assert.deepEqual([result.gap,result.bc,result.mc,result.end],[10225,65905,71471,77036]);
+  assert.equal(result.rows[0].note,"EC");
+  assert.equal(result.rows[2].note,"BC.3");
+});
+test("IP番号が両方空欄でも直接入力でき、異なる登録の同番号は確認する", () => {
+  assert.equal(run("100", {...b,ipNo:""}).rows.at(-1).note,"EC");
+  assert.equal(calculateStations({...a,ipNo:""}, {...b,ipNo:""},"100","125","20",true).gap,65000);
+  assert.throws(()=>run("100",{...b,ipNo:"ＩＰ２"}), /同じIP/);
+});

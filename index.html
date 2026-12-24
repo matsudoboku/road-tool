@@ -10,7 +10,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>道路ツール</title>
-  <link rel="stylesheet" href="style.css?v=ip1">
+  <link rel="stylesheet" href="style.css?v=ip2">
   <!-- 視認性向上のためGoogle Fonts (Noto Sans JP) を利用（任意） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -294,8 +294,20 @@
         <div class="card-header"><h2>IP間・測点計算</h2></div>
         <div class="card-body">
           <form id="stationForm">
-            <label>前のIP<select name="fromIP"></select></label>
-            <label>次のIP<select name="toIP"></select></label>
+            <label>前の曲線<select name="fromIP"></select></label>
+            <label>次の曲線<select name="toIP"></select></label>
+            <label>前のIP番号（任意）<input type="text" name="fromNo" placeholder="例 2"></label>
+            <label>次のIP番号（任意）<input type="text" name="toNo" placeholder="例 3"></label>
+            <label>前のTL (m)<input type="text" name="fromTL" inputmode="decimal"></label>
+            <label>次のTL (m)<input type="text" name="toTL" inputmode="decimal"></label>
+            <label>IP間水平距離 (m)<input type="text" name="ipLength" inputmode="decimal"></label>
+            <label>次のCL (m)<input type="text" name="toCL" inputmode="decimal" placeholder="MC・EC用"></label>
+            <small id="stationHint">登録値を直接変更できます。元の道路曲線は変わりません。</small>
+            <label>測点表から選択<select name="ecPoint"></select></label>
+            <label>前のEC追距 (m)<input type="text" name="ecStart" inputmode="decimal"></label>
+            <div id="stationQuick" role="status"></div>
+            <label>測点間隔 (m)<input type="text" name="spacing" inputmode="decimal" value="20"></label>
+            <label><input type="checkbox" name="regular" checked> 通常測点を挿入</label>
             <label class="ip-shape">曲線の向き（模式図）
               <select name="shape">
                 <option value="lr">S字　左 → 右</option>
@@ -304,11 +316,6 @@
                 <option value="rr">同方向　右 → 右</option>
               </select>
             </label>
-            <small id="stationHint"></small>
-            <label>IP間水平距離 (m)<input type="text" name="ipLength" inputmode="decimal"></label>
-            <label>前のEC追距 (m)<input type="text" name="ecStart" inputmode="decimal"></label>
-            <label>測点間隔 (m)<input type="text" name="spacing" inputmode="decimal" value="20"></label>
-            <label><input type="checkbox" name="regular" checked> 通常測点を挿入</label>
           </form>
           <svg id="stationDiagram" viewBox="0 0 320 116" role="img" aria-label="共通接線と曲線の位置関係（模式図）">
             <path stroke="#708398" stroke-dasharray="4 3" fill="none"/>
@@ -786,8 +793,8 @@
     </div>
   </div>
 
-  <script src="ip-stations.js?v=ip1"></script>
-  <script src="main.js?v=ip1"></script>
+  <script src="ip-stations.js?v=ip2"></script>
+  <script src="main.js?v=ip2"></script>
 </body>
 
 </html>

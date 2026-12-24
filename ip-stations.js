@@ -1,6 +1,6 @@
 // 登録値を mm にそろえ、追距を確定してから隣接する行の差を取る。
 function distanceMm(raw, name) {
-  const text = String(raw ?? "").trim();
+  const text = String(raw ?? "").trim().replace(/(\.\d{3})0+$/, "$1");
   const mm = Math.round(Number(text) * 1000);
   if (!/^(?:\d+(?:\.\d{0,3})?|\.\d{1,3})$/.test(text) || !Number.isSafeInteger(mm)) {
     throw new Error(name + "は0以上の数値で小数第3位まで入力してください。");
@@ -8,17 +8,25 @@ function distanceMm(raw, name) {
   return mm;
 }
 const metres = mm => (mm / 1000).toFixed(3);
-const ipName = curve => String(curve.ipNo ?? "").trim().replace(/^IP[.．\s]*/i, "");
+const ipName = curve => String(curve.ipNo ?? "").normalize("NFKC").trim().replace(/^IP[.\s]*/i, "").replace(/^[-—]$/, "");
 
-function calculateStations(first, second, distance, start, interval, includeRegular) {
+function straightSection(first, second, distance) {
   const from = ipName(first), to = ipName(second);
-  if (!from || !to || from === to) throw new Error("番号の異なる前後のIPを選択してください。");
+  if (from && from.toUpperCase() === to.toUpperCase()) {
+    throw new Error("前後が同じIP." + from + "です。別の曲線を選ぶか、異なるIP番号に直してください。");
+  }
   const tl1 = distanceMm(first.tl, "前のTL"), tl2 = distanceMm(second.tl, "次のTL");
-  const cl = distanceMm(second.cl, "次のCL");
-  if (!tl1 || !tl2 || cl < 2) throw new Error("登録した曲線のTLとCLを確認してください。");
+  if (!tl1 || !tl2) throw new Error("前後のTLは0より大きくしてください。");
   const length = distanceMm(distance, "IP間水平距離");
   const gap = length - tl1 - tl2;
   if (gap < 0) throw new Error("直線区間が " + metres(gap) + " m です。曲線の重なりや入力値を確認してください。");
+  return {gap, length, tl1, tl2, from: from ? "." + from : "", to: to ? "." + to : ""};
+}
+
+function calculateStations(first, second, distance, start, interval, includeRegular) {
+  const {gap, length, tl1, tl2, from, to} = straightSection(first, second, distance);
+  const cl = distanceMm(second.cl, "次のCL");
+  if (cl < 2) throw new Error("次のCLを確認してください。");
   const ec = distanceMm(start, "前のEC追距");
   const step = distanceMm(interval, "測点間隔");
   if (!step) throw new Error("測点間隔は0より大きくしてください。");
@@ -27,8 +35,8 @@ function calculateStations(first, second, distance, start, interval, includeRegu
   if (Math.abs(2 * half - cl) > 1) throw new Error("登録されたCLとCL/2が一致しません。道路曲線を確認してください。");
   const bc = ec + gap, mc = bc + half, end = bc + cl;
   if (!Number.isSafeInteger(end)) throw new Error("距離が大きすぎます。");
-  const points = new Map([[ec, "EC." + from], [mc, "MC." + to], [end, "EC." + to]]);
-  points.set(bc, (gap ? "" : points.get(ec) + " / ") + "BC." + to);
+  const points = new Map([[ec, "EC" + from], [mc, "MC" + to], [end, "EC" + to]]);
+  points.set(bc, (gap ? "" : points.get(ec) + " / ") + "BC" + to);
   if (includeRegular) {
     if ((end - ec) / step > 1000) throw new Error("通常測点が多すぎます。測点間隔を確認してください。");
     for (let at = ec - ec % step + step; at < end; at += step) {
@@ -74,23 +82,78 @@ function initStationForm() {
   stationForm = document.getElementById("stationForm");
   stationOutput = document.getElementById("stationOutput");
   fields = stationForm.elements;
-  stationForm.addEventListener("input", previewStations);
+  stationForm.addEventListener("input", ({target}) => {
+    if (target === fields.fromIP || target === fields.toIP) {
+      fillCurve(target === fields.fromIP ? "from" : "to");
+      if (target === fields.fromIP && fields.ecPoint.value) {
+        fields.ecPoint.value = "";
+        fields.ecStart.value = "";
+      }
+    }
+    if (target === fields.ecPoint) {
+      const point = getActiveProject()?.points[target.value];
+      fields.ecStart.value = point?.tsuikyo ?? "";
+      if (!fields.fromNo.value && point) fields.fromNo.value = ecNumber(point);
+    }
+    if (target === fields.ecStart) fields.ecPoint.value = "";
+    previewStations();
+  });
   stationForm.onsubmit = event => event.preventDefault();
 }
 
 let stationSource = "";
 let stationCurves = [];
+let stationProject;
+function fillCurve(side) {
+  const curve = stationCurves[fields[side + "IP"].value];
+  fields[side + "No"].value = curve ? ipName(curve) : "";
+  fields[side + "TL"].value = curve?.tl ?? "";
+  if (side === "to") fields.toCL.value = curve?.cl ?? "";
+}
+function ecNumber(row) {
+  return (row.point + " " + row.note).normalize("NFKC").match(/(?:^|[ /])EC[. ]*(\d+)(?=$|[ /])/i)?.[1] || "";
+}
+function refreshECChoices() {
+  const points = getActiveProject()?.points || [];
+  const select = fields.ecPoint;
+  const old = select.selectedOptions[0]?.text;
+  select.replaceChildren(new Option("手入力", ""));
+  points.forEach((row,i) => {
+    if (String(row.tsuikyo ?? "").trim() === "") return;
+    const option = new Option([row.point, row.note, row.tsuikyo + " m"].filter(Boolean).join("　"), i);
+    select.add(option);
+    if (option.text === old && fields.ecStart.value === String(row.tsuikyo)) option.selected = true;
+  });
+}
 function refreshStationForm() {
   const logs = registeredCurves();
   const source = JSON.stringify([activeProject, logs]);
+  if (stationProject !== activeProject) {
+    stationProject = activeProject;
+    stationForm.reset();
+    stationSource = "";
+    stationCurves = [];
+  }
+  refreshECChoices();
   if (source === stationSource) return;
+  const initial = !stationSource || (!stationCurves.length && !fields.fromTL.value &&
+    !fields.toTL.value && !fields.toCL.value && !fields.fromNo.value && !fields.toNo.value);
   stationSource = source;
+  for (const [index, side] of ["from", "to"].entries()) {
+    const select = fields[side + "IP"];
+    const prior = stationCurves[select.value];
+    select.replaceChildren(new Option("直接入力", ""));
+    logs.forEach((log,i) => select.add(new Option("#" + (i+1) + " " + (ipName(log) ? "IP." + ipName(log) : "未設定") + " R" + log.r, i)));
+    if (initial && logs[index]) select.value = String(index);
+    else if (prior) {
+      const match = logs.findIndex(log => JSON.stringify(log) === JSON.stringify(prior));
+      if (match >= 0) select.value = String(match);
+    }
+  }
   stationCurves = logs;
-  stationForm.reset();
-  for (const [index, select] of [fields.fromIP, fields.toIP].entries()) {
-    select.replaceChildren(new Option("選択", ""));
-    logs.forEach((log,i) => select.add(new Option("IP." + (ipName(log) || "未設定") + "　R " + log.r + " #" + (i+1), i)));
-    if (logs.length > index) select.selectedIndex = index + 1;
+  if (initial) {
+    fillCurve("from");
+    fillCurve("to");
   }
   previewStations();
 }
@@ -113,26 +176,48 @@ function drawStationDiagram(joined) {
 function previewStations() {
   drawStationDiagram(false);
   stationOutput.replaceChildren();
-  const a = stationCurves[fields.fromIP.value], b = stationCurves[fields.toIP.value];
-  const hint = document.getElementById("stationHint");
-  hint.textContent = !a || !b ? "道路曲線で前後のIPを登録し、2つ選択してください。" :
-    "前のTL " + a.tl + "　次のTL " + b.tl + "　次のCL " + b.cl + " m";
-  if (!a || !b || !fields.ipLength.value) return;
+  const quick = document.getElementById("stationQuick");
+  quick.textContent = "";
+  if (fields.fromIP.value && fields.fromIP.value === fields.toIP.value) {
+    quick.textContent = "同じ登録曲線が2つ選ばれています。次の曲線を別の登録か「直接入力」に変更してください。";
+    return;
+  }
+  const a = {ipNo: fields.fromNo.value, tl: fields.fromTL.value};
+  const b = {ipNo: fields.toNo.value, tl: fields.toTL.value, cl: fields.toCL.value};
+  const saved = stationCurves[fields.toIP.value];
+  if (saved && String(saved.cl) === b.cl) b.cl2 = saved.cl2;
+  const ecRow = getActiveProject()?.points[fields.ecPoint.value];
+  if (ecRow && ecNumber(ecRow) && ipName(a) && ecNumber(ecRow) !== ipName(a)) {
+    quick.textContent = "選んだEC." + ecNumber(ecRow) + "と前のIP." + ipName(a) + "が一致しません。前のIP番号または測点を確認してください。";
+    return;
+  }
+  if (!fields.ipLength.value) return;
   try {
-    const result = calculateStations(a, b, fields.ipLength.value, fields.ecStart.value || "0", fields.spacing.value, fields.regular.checked);
-    const {gap, length, tl1, tl2, bc, mc, end, rows} = result;
+    const {gap, length, tl1, tl2, from, to} = straightSection(a,b,fields.ipLength.value);
     drawStationDiagram(gap === 0);
+    quick.textContent = "直線 " + metres(gap) + " m";
+    if (fields.ecStart.value) {
+      quick.textContent += "　BC" + to + "追距 " + metres(distanceMm(fields.ecStart.value, "前のEC追距") + gap) + " m";
+    }
     const summary = document.createElement("div");
     summary.className = "ip-summary";
-    summary.textContent = "EC." + ipName(a) + " → BC." + ipName(b) + "　" + metres(gap) + " m";
+    summary.textContent = "EC" + from + " → BC" + to + "　" + metres(gap) + " m";
     const formula = document.createElement("small");
     formula.textContent = metres(length) + " − " + metres(tl1) + " − " + metres(tl2) + "（m）";
     stationOutput.append(summary, formula);
     if (!fields.ecStart.value) {
       stationOutput.append(document.createElement("p"));
-      stationOutput.lastChild.textContent = "前のEC追距を入力すると測点一覧が表示されます。";
+      stationOutput.lastChild.textContent = "前のEC追距を選択または入力するとBC追距が出ます。";
       return;
     }
+    if (!b.cl) {
+      const position = distanceMm(fields.ecStart.value, "前のEC追距") + gap;
+      stationOutput.append(document.createElement("p"));
+      stationOutput.lastChild.textContent = "BC追距 " + metres(position) + " m。次のCLを入力するとMC・ECも計算します。";
+      return;
+    }
+    const result = calculateStations(a, b, fields.ipLength.value, fields.ecStart.value, fields.spacing.value, fields.regular.checked);
+    const {bc, mc, end, rows} = result;
     const chain = document.createElement("p");
     chain.textContent = "追距（m） BC " + metres(bc) + " → MC " + metres(mc) + " → EC " + metres(end);
     const table = document.createElement("table");
@@ -154,7 +239,12 @@ function previewStations() {
     next.onclick = () => {
       fields.shape.value = fields.shape.value[1] + fields.shape.value[0];
       fields.fromIP.value = fields.toIP.value;
-      fields.toIP.value = stationCurves[Number(fields.fromIP.value)+1] ? String(Number(fields.fromIP.value)+1) : "";
+      fields.fromTL.value = b.tl;
+      fields.fromNo.value = b.ipNo;
+      const nextIndex = Number(fields.fromIP.value) + 1;
+      fields.toIP.value = fields.fromIP.value && stationCurves[nextIndex] ? String(nextIndex) : "";
+      fillCurve("to");
+      fields.ecPoint.value = "";
       fields.ecStart.value = metres(end);
       fields.ipLength.value = "";
       previewStations();
@@ -162,13 +252,14 @@ function previewStations() {
     };
     stationOutput.append(chain,table,apply,next);
   } catch (error) {
-    stationOutput.textContent = error.message;
+    quick.textContent = error.message;
   }
 }
 
 function appendStations({rows, ec}) {
   const project = getActiveProject();
-  if (!project || stationSource !== JSON.stringify([activeProject, registeredCurves()])) {
+  if (!project) return alert("工事を選択してください。");
+  if (stationSource !== JSON.stringify([activeProject, registeredCurves()])) {
     refreshStationForm();
     return;
   }
@@ -198,8 +289,9 @@ function appendStations({rows, ec}) {
   }
   loadPointSettings();
   updatePointSelect();
-  switchTab("point-tab");
-  document.querySelector("#pointTable tbody tr:last-child").scrollIntoView({block:"center"});
+  const button = stationOutput.querySelector(".btn-primary");
+  button.textContent = "✓ 追加済み";
+  button.disabled = true;
 }
 
 if (typeof document !== "undefined") initStationForm();

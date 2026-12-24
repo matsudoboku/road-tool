@@ -1962,3 +1962,14 @@ body.mobile-keypad-visible .main-content {
   #curve .tl-only tbody { grid-template-columns: 30% 70%; }
 }
 .ip-shape { grid-column: 1/-1; }
+#stationQuick:not(:empty) {
+  grid-column: 1/-1;
+  border-radius: 6px;
+  padding: 9px 4px;
+  text-align: center;
+  background: #eaf4ff;
+  color: #123d69;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#stationQuick:empty { display:none; }
