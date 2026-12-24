@@ -2101,3 +2101,91 @@ html,body,.main-content {overscroll-behavior-x:contain}
 #calc .calc-body button:active {opacity:.65}
 #calc .calc-body :is(.calc-grid,.calc-top,.calc-parens) {gap:7px;margin-bottom:7px}
 #calcMsg {color:#ffdf99;height:auto;margin:4px 0;font-size:14px}
+
+/* Split calculator */
+body {--calc-space:min(var(--calc-height,394px),max(200px,100dvh - 260px));--calc-width:clamp(330px,40vw,490px)}
+#calc.modal-mode {position:fixed;inset:auto 0 var(--dock-size);width:100%;height:var(--calc-space);max-width:none;border-radius:12px 12px 0 0;background:#132740;animation:none;overscroll-behavior:contain;z-index:780}
+.split-open .main-content {bottom:calc(var(--dock-size) + var(--calc-space))}
+#calcGrip {height:16px;cursor:ns-resize;touch-action:none;background:linear-gradient(#bed1e4,#bed1e4) center / 52px 4px no-repeat;position:sticky;top:0;background-color:#132740}
+#calc .calc-wrapper {padding:0 10px 6px}
+#calc .calc-head {gap:4px;margin-bottom:5px}
+#calc .calc-head button {font-size:15px;font-weight:bold;flex:auto;width:auto;border:1px solid #8ca9c5;border-radius:8px;height:37px}
+#calc #takeNumber[aria-pressed=true],#calc #fnKeys[aria-expanded=true] {background:#cce8ff;color:#053674}
+#calc .calc-head button:nth-last-child(-n+2) {font-size:21px}
+#calc .calc-screen {padding:4px 8px;margin-bottom:6px}
+#calcDisplay {font-size:20px;line-height:1.15;height:2.3em}
+#calcResult {font-size:29px;line-height:1.12;min-height:1.12em}
+#calcResult.long-answer {font-size:21px}
+#calc .calc-body {display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#calc .calc-body :is(.calc-grid,.calc-top,.calc-bottom,.calc-parens) {display:contents}
+#calc .calc-body button {min-height:43px;font-size:18px}
+#calc .calc-grid button:nth-child(n+5):not(.op,.func) {font-size:23px}
+#calcMsg {grid-column:1/-1;grid-row:1;margin:0}
+#calcMsg:empty {display:none}
+#calcHistory {width:min(92vw,450px);max-height:72dvh;border:0;border-radius:16px;padding:18px;margin:auto;color:#143358}
+#calcHistory::backdrop {background:#09203e77}
+#calcHistory form {float:right}
+#calcHistory button {background:#e9f3ff;border:none;color:#0f4788;border-radius:8px;min-height:44px;padding:8px;font-size:16px}
+#pastRows {clear:both;padding-top:12px}
+#pastRows button {display:block;width:100%;margin-bottom:6px;overflow-wrap:anywhere}
+#pastRows:empty::after {content:"まだ計算履歴はありません"}
+#resumeCalc:not([hidden]) {position:fixed;right:12px;bottom:calc(var(--dock-size) + 8px);background:#0b4b92;color:white;border:0;border-radius:20px;padding:12px;z-index:790}
+.mobile-keypad-visible #resumeCalc {display:none}
+#calcCurves {display:none}
+.taking-value #calcCurves:not(:empty) {display:block}
+.taking-value :is([data-take],#pointTable .mid-input,#stationForm input[inputmode=decimal],#curveResult td:nth-child(n+2):nth-child(-n+6),#curve #r) {background:#eef7ff;color:#063f7c;cursor:pointer;font-weight:bold}
+.taking-value [data-take] {border-radius:6px;padding:10px 6px;background:white;min-height:42px}
+.taking-value .taken-number {outline:2px solid #1069d5!important;outline-offset:-2px;background:#cce8ff!important}
+@media(max-width:767px) {
+  #calc:not(.functions) .calc-grid button:nth-child(-n+4),#calc:not(.functions) .calc-parens button,#calc:not(.functions) .calc-grid .func {display:none}
+  #calc:not(.functions) .btn-equal {grid-column:3;grid-row:6}
+  #calc:not(.functions) .calc-body {grid-template-rows:auto repeat(5,43px);row-gap:5px}
+  #calc:not(.functions) .calc-top button:first-child {grid-row:2;grid-column:1}
+  #calc:not(.functions) .calc-top button:nth-child(2) {grid-row:2;grid-column:2}
+  #calc:not(.functions) .calc-body:has(#calcMsg:empty)::before {content:"";grid-row:1;grid-column:1/-1}
+  #calc.functions .btn-equal {grid-column:1/-1}
+  #calc.functions #fnKeys::after {content:" DEG";font-size:11px}
+}
+@media(min-width:768px) {
+  .split-open .main-content {right:var(--calc-width);bottom:var(--dock-size)}
+  #calc.modal-mode {inset:calc(var(--header-height) + 48px) 0 var(--dock-size) auto;width:var(--calc-width);height:auto;border-radius:12px 0 0 12px;padding-top:10px}
+  #calcGrip,#calc #fnKeys {display:none}
+  #calc .calc-head::before {content:"DEG";font-size:13px}
+  #calc .calc-body button {min-height:clamp(44px,6dvh,66px)}
+  #calc .btn-equal {grid-column:1/-1}
+  #calcDisplay {font-size:24px}
+  #calcResult {font-size:35px}
+  .split-open #plan.active {display:block}
+  .split-open #planView {height:48dvh}
+  .split-open .container {padding-inline:6px}
+  .split-open .table-wrapper {overflow:auto}
+}
+#calcCurves .ip-card > :is(button,span:not([data-take])) {display:none}
+#calcCurves [data-take] {background:white;font-size:17px}
+@media (max-width:767px) {
+  .taking-value #point-tab .card-header {display:none}
+  .taking-value #pointTable :is(th,td,input) {height:36px;min-height:36px}
+  .split-open .main-content {padding-top:1px}
+  #calc .calc-screen {padding:2px 7px}
+  #calcDisplay {height:1.25em}
+  #calcDisplay.multiline {height:2.3em}
+  #calc .calc-head {position:sticky;top:16px;background:#132740}
+  #calcGrip {z-index:1}
+  #calc.functions .calc-head {position:static}
+  #calcCurves .ip-card {padding:6px;gap:4px}
+  #calcCurves [data-take] {font-size:15px}
+}
+@media(min-width:768px) {
+  #calcCurves .ip-card {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #calcCurves [data-take] {padding:14px 10px;font-size:19px}
+  .taking-value #calcCurves .taken-number {background:#cce8ff}
+}
+.ip-card span:has(.value-copy) {display:flex;align-items:center;justify-content:space-between;gap:2px;background:white;padding:2px 0 2px 5px;border-radius:6px}
+#calcCurves span[data-take] {padding:3px 2px 3px 6px}
+.ip-card button.value-copy,#curveResult button.value-copy {display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:0 0 34px;border:0;background:#e3efff;color:#1254a3;border-radius:7px;width:34px;min-width:34px;height:36px;padding:0;margin:2px}
+.value-copy:active {opacity:.6}
+#copyNotice:not([hidden]) {position:fixed;top:var(--header-height);left:50%;transform:translateX(-50%);z-index:3000;background:#123659;color:white;font-size:14px;padding:10px;border-radius:10px;pointer-events:none;width:max-content;max-width:95vw;text-align:center}
+@media (min-width:769px) {
+  #curveResult .value-copy {margin-left:6px}
+  #calcCurves span[data-take] {padding:10px}
+}

@@ -150,6 +150,7 @@ function hideMobileNumericKeypad() {
 
 function showMobileNumericKeypad(input) {
   if (!mobileKeypadRoot || !isMobileKeypadTarget(input)) return;
+  if (document.body.classList.contains("split-open")) splitCalc.fold();
   mobileKeypadTarget = input;
   const defaultMode = isMobileAlphabetTarget(input) ? mobileKeypadMode : "numeric";
   setMobileKeypadMode(defaultMode, true);
@@ -530,6 +531,7 @@ function switchTab(tabId) {
   if (tabId === "memo") loadMemo();
   if (tabId === "todo-tab") loadTodoList();
   roadNav.refresh(true);
+  splitCalc.refresh();
 
   // ボイスメモ録音ボタンの表示制御
   const vmFab = document.getElementById("vm_recordFab");
@@ -1008,6 +1010,7 @@ function clearPointSettings() {
 }
 
 function loadPointSettings() {
+  splitCalc.refresh();
   if (document.querySelector("#plan.active")) renderPlan();
   refreshStationForm();
   const tbody = document.querySelector("#pointTable tbody");
@@ -2765,6 +2768,7 @@ function calculateCurve() {
     table.rows[1].remove();
     table.classList.add("tl-only");
   }
+  addCurveCopies();
 }
 function registerCurve() {
   if (!curveResultObj) { alert("まず「計算する」を押してください"); return; }
@@ -2791,6 +2795,7 @@ function registerCurve() {
   });
   localStorage.setItem("curveLogs3", JSON.stringify(allLogs));
   document.getElementById("pointCurveInfo").classList.add("is-hidden");
+  splitCalc.refresh();
   curveResultObj = null;
   document.getElementById('curveResult').innerHTML = "登録しました。";
   document.getElementById('ipno').value = "";
@@ -2849,7 +2854,9 @@ function evaluateCalc() {
     const expr = formula.value.replaceAll('×','*').replaceAll('÷','/').replaceAll('−','-');
     const result = new CalcParser(expr).parse();
     if (!Number.isFinite(result)) throw Error('range');
+    const resolved = expr.replaceAll('Ans', '('+lastAnswer+')');
     lastAnswer = String(Number(result.toPrecision(15)));
+    splitCalc.remember(resolved,lastAnswer);
     answer.textContent = '= ' + lastAnswer;
     answer.classList.toggle('long-answer',lastAnswer.length>10);
     formula.setSelectionRange(formula.value.length,formula.value.length);
@@ -2971,26 +2978,6 @@ class CalcParser {
     this.pos += token[0].length;
     return Number(token[0]);
   }
-}
-
-// --- Calculator modal management ---
-let calcParent = null;
-function openCalcModal() {
-  const calc = document.getElementById('calc');
-  const overlay = document.getElementById('calcOverlay');
-  if (!calcParent) calcParent = calc.parentElement;
-  overlay.style.display = 'flex';
-  overlay.appendChild(calc);
-  calc.classList.add('modal-mode');
-  calc.onclick = e => e.stopPropagation();
-}
-function closeCalcModal() {
-  const calc = document.getElementById('calc');
-  const overlay = document.getElementById('calcOverlay');
-  overlay.style.display = 'none';
-  calc.classList.remove('modal-mode');
-  calc.onclick = null;
-  if (calcParent) calcParent.appendChild(calc);
 }
 
 // --- ボイスメモ機能 (IndexedDB & MediaRecorder) --- //
