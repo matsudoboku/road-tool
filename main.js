@@ -296,6 +296,7 @@ function saveDraftInputs() {
   const memoText = document.getElementById("memoText")?.value || "";
   const todoDraft = document.getElementById("todoInput")?.value || "";
   const curveDraft = {
+    basis: curveBasisInput.value,
     ipno: document.getElementById("ipno")?.value || "",
     ia: document.getElementById("ia")?.value || "",
     r: document.getElementById("r")?.value || ""
@@ -416,6 +417,8 @@ function loadDraftInputs() {
     const r = document.getElementById("r");
     if (ipno) ipno.value = draft.curve.ipno || "";
     if (ia) ia.value = draft.curve.ia || "";
+    curveBasisInput.value = draft.curve.basis || "r";
+    resetCurveResult();
     if (r) r.value = draft.curve.r || "";
     if (draft.curve.ia && draft.curve.r) calculateCurve();
   }
@@ -471,6 +474,7 @@ function switchTab(tabId) {
   }
   document.querySelector(".main-content").scrollTop = 0;
   if (tabCont) tabCont.classList.add("active");
+  if (tabId === "stations") refreshStationForm();
   if (tabId === "log") updateLogTab();
   if (tabId === "memo") loadMemo();
   if (tabId === "todo-tab") loadTodoList();
@@ -949,6 +953,7 @@ function clearPointSettings() {
 }
 
 function loadPointSettings() {
+  refreshStationForm();
   const tbody = document.querySelector("#pointTable tbody");
   tbody.replaceChildren();
   const curveInfo = document.getElementById("pointCurveInfo");
@@ -1003,36 +1008,9 @@ function showRegisteredCurvesFromPointTab() {
   if (!activeProject) { alert("工事を選択してください"); return; }
   const area = document.getElementById("pointCurveInfo");
   if (!area) return;
-  const allLogs = safeParseJSON(localStorage.getItem("curveLogs3"), {});
-  const logs = allLogs[keyOfActive()] || [];
-  if (!Array.isArray(logs) || logs.length === 0) {
-    area.innerHTML = "登録済みの道路曲線情報はありません。";
-    area.classList.remove("is-hidden");
-    return;
-  }
-  const rows = logs.map((log, idx) => `
-      <tr>
-        <td>${idx + 1}</td>
-        <td>${log.ipNo || "-"}</td>
-        <td>${log.iaStr || "-"}</td>
-        <td>${log.r ?? "-"}</td>
-        <td>${log.tl ?? "-"}</td>
-        <td>${log.cl ?? "-"}</td>
-        <td>${log.mc1 || log.mc || "-"}</td>
-        <td>${log.mc2 || "-"}</td>
-      </tr>`).join("");
-  area.innerHTML = `
-    <h3>登録済み道路曲線情報（${logs.length}件）</h3>
-    <div class="table-wrapper mt-2">
-      <table class="survey-table log-curve-table">
-        <thead>
-          <tr><th>No</th><th>IP No</th><th>IA</th><th>R</th><th>TL</th><th>CL</th><th>MC1</th><th>MC2</th></tr>
-        </thead>
-        <tbody>${rows}
-        </tbody>
-      </table>
-    </div>`;
+  renderCurveCards(area, registeredCurves());
   area.classList.remove("is-hidden");
+  area.scrollIntoView({block:"start"});
 }
 
 function applyRegisteredPointToRow(pointInput, tankyoInput, tsuikyoInput, afterUpdate) {
@@ -1654,24 +1632,7 @@ function updateLogTab() {
     document.getElementById("logCurve").innerHTML = "";
   } else {
     logCurveCard.style.display = "";
-    let htmlCurve = ``;
-    cArr.forEach(log => {
-      htmlCurve += `<div class="section"><div class="table-wrapper"><table class="survey-table log-curve-table">
-        <tr><th>IP No</th><th>IA</th><th>R</th><th>TL</th><th>SL</th><th>CL</th><th>CL/2</th><th>MC1</th><th>MC2</th></tr>
-        <tr>
-          <td>${log.ipNo || ""}</td>
-          <td>${log.iaStr || ""}</td>
-          <td>${log.r || ""}</td>
-          <td>${log.tl || ""}</td>
-          <td>${log.sl || ""}</td>
-          <td>${log.cl || ""}</td>
-          <td>${log.cl2 || ""}</td>
-          <td>${log.mc1 || log.mc || ""}</td>
-          <td>${log.mc2 || ""}</td>
-        </tr>
-      </table></div></div>`;
-    });
-    document.getElementById("logCurve").innerHTML = htmlCurve;
+    renderCurveCards(document.getElementById("logCurve"), cArr);
   }
 
   const heronLogs = safeParseJSON(localStorage.getItem("heronLogs3"), {});
@@ -2610,17 +2571,36 @@ function decimalToDMS(deg) {
   return `${dd}°${mm}′${s}″`;
 }
 
+const curveBasisInput = document.getElementById("curveBasis");
+function resetCurveResult() {
+  curveResultObj = null;
+  document.getElementById("curveResult").replaceChildren();
+  const isTL = curveBasisInput.value === "tl";
+  document.getElementById("curveLengthLabel").textContent = isTL ? "TL（接線長）m" : "R（半径）m";
+  document.getElementById("r").placeholder = isTL ? "接線長 m" : "半径 m";
+}
+curveBasisInput.onchange = () => {
+  document.getElementById("r").value = "";
+  resetCurveResult();
+  scheduleDraftSave();
+};
+document.querySelector("#curve .form-stack").addEventListener("input", resetCurveResult);
+
 function calculateCurve() {
-  const ipNo = document.getElementById("ipno").value;
+  const ipNo = document.getElementById("ipno").value.trim();
   const iaInput = document.getElementById("ia").value;
-  const r = parseFloat(document.getElementById("r").value);
-  if (!iaInput || !r || isNaN(r)) {
-    document.getElementById("curveResult").innerHTML = "入力値を確認してください";
+  resetCurveResult();
+  const length = Number(document.getElementById("r").value);
+  const dms = Number(iaInput);
+  if (!/^\d+$/.test(iaInput) || dms <= 0 || dms >= 1800000 ||
+      dms % 100 >= 60 || Math.floor(dms / 100) % 100 >= 60 || !(length > 0)) {
+    document.getElementById("curveResult").textContent = "IAは0°超180°未満、分・秒は0～59、長さは正の値を入力してください。";
     return;
   }
-  // GAS式と同じ
-  const iaDecimal = dmsToDecimal(parseInt(iaInput, 10));
+  const iaDecimal = dmsToDecimal(dms);
   const iaRadHalf = (iaDecimal * Math.PI / 180) / 2;
+  const fromTL = curveBasisInput.value === "tl";
+  const r = fromTL ? length / Math.tan(iaRadHalf) : length;
 
   const mc1Decimal = (180 - iaDecimal) / 2;
   const mc2Decimal = 360 - mc1Decimal;
@@ -2646,7 +2626,7 @@ function calculateCurve() {
     const clHalf = cl / 2;
     return {
       label,
-      r: radius,
+      r: fromTL ? radius.toFixed(3) : radius,
       tl: tl.toFixed(3),
       sl: sl.toFixed(3),
       cl: cl.toFixed(3),
@@ -2664,6 +2644,7 @@ function calculateCurve() {
   const iaStr = decimalToDMS(iaDecimal);
 
   curveResultObj = {
+    projectId: activeProject,
     ipNo: ipNo ? ipNo : "",
     iaStr,
     candidates: rowCandidates
@@ -2672,7 +2653,7 @@ function calculateCurve() {
   document.getElementById("curveResult").innerHTML = `
     <div class="curve-result-summary table-wrapper">
       <table class="survey-table curve-result-table curve-result-table-summary">
-        <tr><th>IP No</th><td>${curveResultObj.ipNo}</td></tr>
+        <tr><th>IP No</th><td id="resultIpNo"></td></tr>
         <tr><th>IA</th><td>${curveResultObj.iaStr}</td></tr>
       </table>
     </div>
@@ -2711,10 +2692,18 @@ function calculateCurve() {
         </tr>
       </table>
     </div>`;
+  document.getElementById("resultIpNo").textContent = ipNo;
+  if (fromTL) {
+    const table = document.querySelector("#curveResult .log-curve-table");
+    table.rows[3].remove();
+    table.rows[1].remove();
+    table.classList.add("tl-only");
+  }
 }
 function registerCurve() {
   if (!curveResultObj) { alert("まず「計算する」を押してください"); return; }
   if (!activeProject) { alert("工事を選択してください"); return; }
+  if (curveResultObj.projectId !== activeProject) return alert("工事が変わりました。再計算してください。");
   const selectedLabel = document.querySelector('input[name="curveRow"]:checked')?.value;
   const selectedResult = curveResultObj.candidates.find((row) => row.label === selectedLabel);
   if (!selectedResult) { alert("登録するRを選択してください"); return; }
@@ -2734,6 +2723,7 @@ function registerCurve() {
     time: new Date().toLocaleString()
   });
   localStorage.setItem("curveLogs3", JSON.stringify(allLogs));
+  document.getElementById("pointCurveInfo").classList.add("is-hidden");
   curveResultObj = null;
   document.getElementById('curveResult').innerHTML = "登録しました。";
   document.getElementById('ipno').value = "";

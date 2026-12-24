@@ -1937,3 +1937,28 @@ body.mobile-keypad-visible .main-content {
     padding: 8px;
   }
 }
+
+#stationForm, .ip-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 8px;
+  text-align: left;
+  font-size: 14px;
+}
+#stationForm select, #stationForm input[type=text] { min-width: 0; margin-top: 4px; }
+#stationForm label:last-child { align-self: center; }
+#stationHint, .ip-card strong { grid-column: 1/-1; color: var(--primary-color); }
+#stations svg { display: block; max-width: 380px; width: 100%; margin: auto; }
+#stationOutput { text-align: center; color: #91310f; overflow-wrap: anywhere; }
+#stationOutput table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#stationOutput :is(td,th) { padding: 7px 2px; border-bottom: 1px solid var(--border-color); }
+#stationOutput :is(table,p,small) { color: var(--text-main); }
+#stationOutput button { margin: 10px 3px; }
+.ip-card, .ip-summary, .ip-special { background: #eaf4ff; color: #123d69; }
+.ip-card, .ip-summary { border-radius: 8px; padding: 10px; margin: 6px 0; overflow-wrap: anywhere; }
+.ip-summary { font-weight: bold; }
+#curveResult .tl-only { min-width: 100%; }
+@media (max-width: 768px) {
+  #curve .tl-only tbody { grid-template-columns: 30% 70%; }
+}
+.ip-shape { grid-column: 1/-1; }
