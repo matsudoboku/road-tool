@@ -10,7 +10,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>道路ツール</title>
-  <link rel="stylesheet" href="style.css?v=ip5">
+  <link rel="stylesheet" href="style.css?v=ip6">
   <!-- 視認性向上のためGoogle Fonts (Noto Sans JP) を利用（任意） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,6 +60,7 @@
     <div class="tabbar">
       <button class="tab active" data-tab="project" onclick="switchTab('project')">工事設定</button>
       <button class="tab" data-tab="point-tab" onclick="switchTab('point-tab')">測点</button>
+      <button class="tab" data-tab="plan" onclick="switchTab('plan')">路線図</button>
       <button class="tab" data-tab="cross" onclick="switchTab('cross')">横断測量</button>
       <button class="tab" data-tab="long" onclick="switchTab('long')">縦断測量</button>
       <button class="tab" data-tab="curve" onclick="switchTab('curve')">道路曲線</button>
@@ -299,6 +300,17 @@
       </div>
     </div>
 
+    <div id="plan" class="container">
+      <div class="planTools"><button id="lineMode">模式図</button><button id="mapMode">平面図</button><button id="fitPlan">全体</button></div>
+      <details id="planConfig"><summary>曲線設定（BC・左右）</summary><div id="planLinks"></div></details>
+      <div id="planHint" role="status"></div>
+      <canvas id="planView" aria-label="路線図"></canvas>
+      <div id="planDistance" role="status"></div>
+      <div class="planTools"><button id="lessPlan">−</button><button id="morePlan">＋</button><select aria-label="測点選択" id="planPoint"></select></div>
+      <div id="planInfo"></div>
+      <button id="planMeasure">ここから距離を測る</button>
+<button class="btn btn-outline" id="planEdit">測点を編集</button>
+    </div>
     <div id="stations" class="container">
       <div class="card">
         <div class="card-header"><h2>IP間・測点計算</h2></div>
@@ -822,8 +834,9 @@
       </div>
     </form>
   </dialog>
-  <script src="ip-stations.js?v=ip5"></script>
-  <script src="main.js?v=ip5"></script>
+  <script src="ip-stations.js?v=ip6"></script>
+  <script src="plan.js?v=ip6"></script>
+  <script src="main.js?v=ip6"></script>
 </body>
 
 </html>
