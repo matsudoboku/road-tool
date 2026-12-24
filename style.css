@@ -2101,3 +2101,178 @@ html,body,.main-content {overscroll-behavior-x:contain}
 #calc .calc-body button:active {opacity:.65}
 #calc .calc-body :is(.calc-grid,.calc-top,.calc-parens) {gap:7px;margin-bottom:7px}
 #calcMsg {color:#ffdf99;height:auto;margin:4px 0;font-size:14px}
+
+/* Split calculator */
+body {--calc-space:min(var(--calc-height,394px),max(200px,100dvh - 260px));--calc-width:clamp(330px,40vw,490px)}
+#calc.modal-mode {position:fixed;inset:auto 0 var(--dock-size);width:100%;height:var(--calc-space);max-width:none;border-radius:12px 12px 0 0;background:#132740;animation:none;overscroll-behavior:contain;z-index:780}
+.split-open .main-content {bottom:calc(var(--dock-size) + var(--calc-space))}
+#calcGrip {height:16px;cursor:ns-resize;touch-action:none;background:linear-gradient(#bed1e4,#bed1e4) center / 52px 4px no-repeat;position:sticky;top:0;background-color:#132740}
+#calc .calc-wrapper {padding:0 10px 6px}
+#calc .calc-head {gap:4px;margin-bottom:5px}
+#calc .calc-head button {font-size:15px;font-weight:bold;flex:auto;width:auto;border:1px solid #8ca9c5;border-radius:8px;height:37px}
+#calc #takeNumber[aria-pressed=true],#calc #fnKeys[aria-expanded=true] {background:#cce8ff;color:#053674}
+#calc .calc-head button:nth-last-child(-n+2) {font-size:21px}
+#calc .calc-screen {padding:4px 8px;margin-bottom:6px}
+#calcDisplay {font-size:20px;line-height:1.15;height:2.3em}
+#calcResult {font-size:29px;line-height:1.12;min-height:1.12em}
+#calcResult.long-answer {font-size:21px}
+#calc .calc-body {display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#calc .calc-body :is(.calc-grid,.calc-top,.calc-bottom,.calc-parens) {display:contents}
+#calc .calc-body button {min-height:43px;font-size:18px}
+#calc .calc-grid button:nth-child(n+5):not(.op,.func) {font-size:23px}
+#calcMsg {grid-column:1/-1;grid-row:1;margin:0}
+#calcMsg:empty {display:none}
+#calcHistory {width:min(92vw,450px);max-height:72dvh;border:0;border-radius:16px;padding:18px;margin:auto;color:#143358}
+#calcHistory::backdrop {background:#09203e77}
+#calcHistory form {float:right}
+#calcHistory button {background:#e9f3ff;border:none;color:#0f4788;border-radius:8px;min-height:44px;padding:8px;font-size:16px}
+#pastRows {clear:both;padding-top:12px}
+#pastRows button {display:block;width:100%;margin-bottom:6px;overflow-wrap:anywhere}
+#pastRows:empty::after {content:"まだ計算履歴はありません"}
+#resumeCalc:not([hidden]) {position:fixed;right:12px;bottom:calc(var(--dock-size) + 8px);background:#0b4b92;color:white;border:0;border-radius:20px;padding:12px;z-index:790}
+.mobile-keypad-visible #resumeCalc {display:none}
+#calcCurves {display:none}
+.taking-value #calcCurves:not(:empty) {display:block}
+.taking-value :is([data-take],#pointTable .mid-input,#stationForm input[inputmode=decimal],#curveResult td:nth-child(n+2):nth-child(-n+6),#curve #r) {background:#eef7ff;color:#063f7c;cursor:pointer;font-weight:bold}
+.taking-value [data-take] {border-radius:6px;padding:10px 6px;background:white;min-height:42px}
+.taking-value .taken-number {outline:2px solid #1069d5!important;outline-offset:-2px;background:#cce8ff!important}
+@media(max-width:767px) {
+  #calc:not(.functions) .calc-grid button:nth-child(-n+4),#calc:not(.functions) .calc-parens button,#calc:not(.functions) .calc-grid .func {display:none}
+  #calc:not(.functions) .btn-equal {grid-column:3;grid-row:6}
+  #calc:not(.functions) .calc-body {grid-template-rows:auto repeat(5,43px);row-gap:5px}
+  #calc:not(.functions) .calc-top button:first-child {grid-row:2;grid-column:1}
+  #calc:not(.functions) .calc-top button:nth-child(2) {grid-row:2;grid-column:2}
+  #calc:not(.functions) .calc-body:has(#calcMsg:empty)::before {content:"";grid-row:1;grid-column:1/-1}
+  #calc.functions .btn-equal {grid-column:1/-1}
+  #calc.functions #fnKeys::after {content:" DEG";font-size:11px}
+}
+@media(min-width:768px) {
+  .split-open .main-content {right:var(--calc-width);bottom:var(--dock-size)}
+  #calc.modal-mode {inset:calc(var(--header-height) + 48px) 0 var(--dock-size) auto;width:var(--calc-width);height:auto;border-radius:12px 0 0 12px;padding-top:10px}
+  #calcGrip,#calc #fnKeys {display:none}
+  #calc .calc-head::before {content:"DEG";font-size:13px}
+  #calc .calc-body button {min-height:clamp(44px,6dvh,66px)}
+  #calc .btn-equal {grid-column:1/-1}
+  #calcDisplay {font-size:24px}
+  #calcResult {font-size:35px}
+  .split-open #plan.active {display:block}
+  .split-open #planView {height:48dvh}
+  .split-open .container {padding-inline:6px}
+  .split-open .table-wrapper {overflow:auto}
+}
+#calcCurves .ip-card > :is(button,span:not([data-take])) {display:none}
+#calcCurves [data-take] {background:white;font-size:17px}
+@media (max-width:767px) {
+  .taking-value #point-tab .card-header {display:none}
+  .taking-value #pointTable :is(th,td,input) {height:36px;min-height:36px}
+  .split-open .main-content {padding-top:1px}
+  #calc .calc-screen {padding:2px 7px}
+  #calcDisplay {height:1.25em}
+  #calcDisplay.multiline {height:2.3em}
+  #calc .calc-head {position:sticky;top:16px;background:#132740}
+  #calcGrip {z-index:1}
+  #calc.functions .calc-head {position:static}
+  #calcCurves .ip-card {padding:6px;gap:4px}
+  #calcCurves [data-take] {font-size:15px}
+}
+@media(min-width:768px) {
+  #calcCurves .ip-card {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #calcCurves [data-take] {padding:14px 10px;font-size:19px}
+  .taking-value #calcCurves .taken-number {background:#cce8ff}
+}
+.ip-card span:has(.value-copy) {display:flex;align-items:center;justify-content:space-between;gap:2px;background:white;padding:2px 0 2px 5px;border-radius:6px}
+#calcCurves span[data-take] {padding:3px 2px 3px 6px}
+.ip-card button.value-copy,#curveResult button.value-copy {display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:0 0 34px;border:0;background:#e3efff;color:#1254a3;border-radius:7px;width:34px;min-width:34px;height:36px;padding:0;margin:2px}
+.value-copy:active {opacity:.6}
+#copyNotice:not([hidden]) {position:fixed;top:var(--header-height);left:50%;transform:translateX(-50%);z-index:3000;background:#123659;color:white;font-size:14px;padding:10px;border-radius:10px;pointer-events:none;width:max-content;max-width:95vw;text-align:center}
+@media (min-width:769px) {
+  #curveResult .value-copy {margin-left:6px}
+  #calcCurves span[data-take] {padding:10px}
+}
+
+/* Tablet workspace: keep both scrollports within the available screen. */
+#pairTools,.pane-select,#divider {display:none}
+@media (min-width:744px) and (min-height:600px) {
+  #pairTools {display:flex;align-items:center;gap:6px}
+  #pairTools :is(button,select) {height:40px;min-width:0;width:auto;border:1px solid #abc6e2;background:#edf5ff;color:#144c89;font-size:15px;font-weight:600;border-radius:9px;padding:0 10px}
+  #pairTools select {max-width:145px}
+  #pairTools [hidden],body:not(.paired) :is(#pairSwap,#pairSave),.paired :is(#lastPage,#pageName) {display:none}
+  .paired .quick-actions {gap:6px;padding-inline:8px}
+  .paired #pairTools {margin-right:auto}
+}
+body.paired .main-content {
+  display:grid;grid-template-columns:minmax(0,calc(var(--ratio) - 10px)) 20px minmax(0,1fr);
+  grid-template-rows:46px minmax(0,1fr);padding:4px 6px;overflow:hidden;
+  right:0;bottom:var(--dock-size)
+}
+.paired .pane-select {display:block;min-width:0;width:100%;height:44px;border:1px solid #a9c5df;border-radius:8px;background:#edf5fe;color:#173452;font-size:17px;font-weight:bold;padding:0 10px}
+.paired .pane-select.selected {background:#d2e7ff;border:2px solid #1566c1}
+#paneA {grid-area:1/1}
+#paneB {grid-area:1/3}
+.paired [data-pane="0"] {grid-area:2/1}
+.paired [data-pane="1"] {grid-area:2/3}
+.paired .main-content > .container.active {display:block;overflow:auto;overscroll-behavior:contain;min-height:0;min-width:0;max-width:none;margin:0;padding:4px 0 24px;scroll-padding-block:50px;background:white}
+.paired #divider {display:grid;place-items:center;grid-area:1/2/3/3;touch-action:none;cursor:col-resize}
+#divider::before {content:"";background:#829db9;border-radius:4px;width:5px;height:50px}
+.paired .card-body {padding:8px}
+.paired #point-tab .card-body {padding:0}
+.paired .table-wrapper {overflow:auto}
+.paired #pointTable {min-width:360px;table-layout:fixed}
+.paired #pointTable :is(th,td,input) {padding:2px;min-width:0;font-size:16px}
+.paired #pointTable th:last-child {width:44px}
+.paired #pointTable th:first-child {width:24%}
+.paired #calcCurves:not(:empty) {display:block}
+.paired #calcCurves .ip-card {gap:5px;margin:0 0 8px;padding:8px}
+.paired #calcCurves span[data-take] {padding:4px 0 4px 6px;font-size:16px}
+.paired #planView {height:48dvh}
+.paired #plan .planTools {margin:6px 0}
+.paired #plan .planTools button {font-size:14px;padding:4px}
+.paired #calc.modal-mode {
+  position:fixed;width:330px;left:var(--float-x,calc(100vw - 338px));right:auto;
+  top:var(--float-y,auto);bottom:var(--float-bottom,calc(var(--dock-size) + 8px));
+  height:fit-content;max-height:calc(100dvh - 135px);
+  border-radius:14px;box-shadow:0 5px 22px #071b4355;padding:0;z-index:850
+}
+.paired #calcGrip {display:block;height:22px;cursor:move}
+.paired #calc #fnKeys {display:block}
+.paired #calc .calc-head::before {display:none}
+.paired #calc .calc-head {position:static}
+.paired #calc #calcDisplay {height:1.25em;font-size:20px}
+.paired #calc #calcDisplay.multiline {height:2.3em}
+.paired #calc #calcResult {font-size:28px}
+.paired #calc .calc-body button {min-height:40px}
+.paired #calc:not(.functions) .calc-grid button:nth-child(-n+4),.paired #calc:not(.functions) .calc-parens button,.paired #calc:not(.functions) .calc-grid .func {display:none}
+.paired #calc:not(.functions) .btn-equal {grid-column:3;grid-row:6}
+.paired #calc:not(.functions) .calc-body {grid-template-rows:auto repeat(5,40px)}
+.paired #calc:not(.functions) .calc-body:has(#calcMsg:empty)::before {content:"";grid-row:1;grid-column:1/-1}
+.paired #calc.functions #fnKeys::after {content:" DEG";font-size:10px}
+.paired.mobile-keypad-visible .main-content {bottom:min(56dvh,var(--pad-height,345px))}
+.paired .mobile-numeric-keypad {max-height:56dvh;overflow:auto}
+@media (orientation:portrait) {
+  body.paired .main-content {grid-template-columns:minmax(0,1fr);grid-template-rows:46px minmax(0,calc(var(--ratio) - 56px)) 20px 46px minmax(0,1fr)}
+  .paired #paneB {grid-area:4/1}
+  .paired [data-pane="1"] {grid-area:5/1}
+  .paired #divider {grid-area:3/1;cursor:row-resize}
+  #divider::before {width:50px;height:5px}
+  .paired #planView {height:28dvh}
+}
+.paired select.pane-select,#pairTools select {appearance:auto}
+.paired .main-content > .container.active {animation:none}
+.paired #curve {container-type:inline-size}
+.paired #calcCurves .ip-card {grid-template-columns:repeat(2,minmax(0,1fr))}
+@container (min-width:490px) {
+  .paired #calcCurves .ip-card {grid-template-columns:repeat(4,minmax(0,1fr));padding:5px;gap:3px}
+  .paired #calcCurves span[data-take] {display:flex;flex-direction:column;justify-content:space-between;font-size:16px;padding:3px}
+  .paired #calcCurves button.value-copy {height:30px;flex-basis:30px;width:100%}
+}
+.paired #calc .calc-screen {padding:3px 8px}
+.paired #calc .calc-body {gap:4px}
+.paired #calc.functions .calc-head::before {display:none}
+.paired #pointTable :is(th,td) {height:40px}
+.paired #pointTable input {min-height:40px}
+.paired .container .table-wrapper table {max-width:none}
+.paired #drawingCanvas {max-width:100%;height:auto}
+.paired .container :is(input,select) {max-width:100%}
+@media(max-width:768px) {
+  .paired .quick-actions button {min-width:36px}
+}

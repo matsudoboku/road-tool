@@ -82,6 +82,8 @@ function renderCurveCards(area, logs, projectKey = keyOfActive()) {
     for (const [key, value] of Object.entries({TL:values.tl, CL:values.cl, SL:log.sl, "CL/2":half, R:log.r, IA:log.iaStr, MC1:log.mc1 || log.mc, MC2:log.mc2})) {
       const cell = document.createElement("span");
       cell.textContent = key + "　" + (value ?? "—");
+      if (Number.isFinite(parseFloat(value)) && !["IA","MC1","MC2"].includes(key)) cell.dataset.take = value;
+      addValueCopy(cell,key,value);
       card.append(cell);
     }
     const edit = document.createElement("button");
@@ -403,6 +405,8 @@ function editCurve(log, index, projectKey) {
     dialog.close();
     if (keyOfActive() === projectKey) {
       renderCurveCards(document.getElementById("pointCurveInfo"), store[projectKey], projectKey);
+      splitCalc.refresh();
+      panes.curvesChanged();
       refreshStationForm(index);
     }
     updateLogTab();

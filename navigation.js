@@ -59,6 +59,7 @@ const roadNav = (() => {
       document.activeElement?.blur();
     } else if(get('quickMemoPanel').classList.contains('is-open')) toggleQuickMemo(false);
     else if(!get('projectSearchBar').classList.contains('is-hidden')) toggleProjectSearch();
+    else if(panes.enabled) panes.exit();
     else return false;
     return true;
   }
@@ -66,7 +67,7 @@ const roadNav = (() => {
     if(!ready || !event.state?.roadPage)return;
     const current=active()?.dataset.tab;
     if(closeLayer() || (vm_session && !confirm('連続録音を停止して戻りますか？'))){
-      record(current);
+      record(active()?.dataset.tab || current);
       return;
     }
     const target=visible().find(t=>t.dataset.tab===event.state.roadPage)?.dataset.tab || 'project';
