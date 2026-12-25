@@ -2326,3 +2326,6 @@ body.field-open.paired .container.active:has(.field-current) {padding-bottom:45d
 .field-open #quickMemoFab:not([hidden]),.field-open #vm_recordFab:not(.is-hidden) {display:inline-flex}
 .field-open #mobileNumericKeypad [data-key=clear] {font-size:0}
 .field-open #mobileNumericKeypad [data-key=clear]::after {content:"AC";font-size:22px}
+
+/* Keep calculator taps responsive with a trackpad or mouse connected, too. */
+#calc, #calc button, #calcDisplay, #calcResult { touch-action: manipulation; }

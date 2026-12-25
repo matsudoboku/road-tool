@@ -3422,3 +3422,7 @@ async function vm_importBackup(event) {
   };
   reader.readAsText(file);
 }
+
+document.getElementById("calc").addEventListener("dblclick", event => {
+  if (event.target.closest("button")) event.preventDefault();
+});
