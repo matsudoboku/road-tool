@@ -6,7 +6,7 @@ const splitCalc = (() => {
   const resume=get('resumeCalc'), cards=get('calcCurves');
   let picking=false;
   function refresh() {
-    if (!body.classList.contains('paired') && !picking) return;
+
     if (get('curve').classList.contains('active')) {
       const logs=registeredCurves();
       cards.replaceChildren();
@@ -14,9 +14,18 @@ const splitCalc = (() => {
     }
   }
   function sizeFormula() {
-    formula.classList.remove("multiline");
-    if (formula.scrollHeight > formula.clientHeight+1) formula.classList.add("multiline");
+    if (!formula.clientWidth) return;
+    for (const [el,max] of [[formula,21],[answer,30]]) {
+      let size=max;
+      el.style.fontSize=size+"px";
+      while (size>16 && el.scrollWidth>el.clientWidth+1) {
+        el.style.fontSize=(--size)+"px";
+      }
+    }
+    if (formula.selectionEnd===formula.value.length) formula.scrollLeft=formula.scrollWidth;
   }
+  new MutationObserver(sizeFormula).observe(answer,{childList:true});
+  new ResizeObserver(sizeFormula).observe(panel);
   formula.addEventListener("input",sizeFormula);
   panel.addEventListener("click",sizeFormula);
   window.addEventListener("resize",sizeFormula);

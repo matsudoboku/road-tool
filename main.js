@@ -67,8 +67,7 @@ function setDraftStore(store) {
 let draftSaveTimer = null;
 let activeCrossSelection = null;
 let crossIsDouble = false;
-let activeCrossRemarkInput = null;
-let crossQuickTagsHome = null;
+
 let mobileKeypadTarget = null;
 let mobileKeypadRoot = null;
 let mobileKeypadMode = "numeric";
@@ -153,9 +152,11 @@ function showMobileNumericKeypad(input) {
   if (!mobileKeypadRoot || !isMobileKeypadTarget(input)) return;
   if (document.body.classList.contains("split-open")) splitCalc.fold();
   mobileKeypadTarget = input;
+  mobileKeypadRoot.classList.toggle("station-pad", isMobileAlphabetTarget(input));
+  mobileKeypadRoot.scrollTop = 0;
   const defaultMode = isMobileAlphabetTarget(input) ? mobileKeypadMode : "numeric";
   setMobileKeypadMode(defaultMode, true);
-  toggleQuickMemo(false);
+  if (!tabletMemo.matches) toggleQuickMemo(false);
   mobileKeypadRoot.classList.add("is-visible");
   mobileKeypadRoot.setAttribute("aria-hidden", "false");
   document.body.classList.add("mobile-keypad-visible");
@@ -546,6 +547,7 @@ function switchTab(tabId) {
 }
 
 function preparePage(tabId) {
+  if (tabId === "cross") remarks.refresh();
   if (tabId === "stations") refreshStationForm();
   if (tabId === "plan") renderPlan();
   if (tabId === "log") updateLogTab();
@@ -565,7 +567,7 @@ function addCrossRow() {
   row.classList.add("cross-data-row");
   row.insertCell().innerHTML = `<input type="text" class="mid-input">`;
   row.insertCell().innerHTML = `<input type="text" class="mid-input">`;
-  row.insertCell().innerHTML = `<div class="cross-remark-cell"><input type="text" class="remark-input" aria-label="備考"><button type="button" class="btn btn-outline cross-remark-tags" aria-label="この行の備考候補">候補</button></div>`;
+  row.insertCell().innerHTML = `<div class="cross-remark-cell"><input type="text" class="remark-input" readonly inputmode="none" aria-label="備考" placeholder="候補"></div>`;
   row.querySelectorAll("input.mid-input").forEach(markForMobileNumericKeypad);
   scheduleDraftSave();
 }
@@ -609,7 +611,7 @@ function fillCrossTableFromRowData(rowData) {
   const tbody = document.querySelector("#crossTable tbody");
   if (!tbody) return;
   const safeRows = Array.isArray(rowData) ? rowData : [];
-  hideCrossQuickTags();
+  remarks.reset();
   tbody.innerHTML = "";
   const rowCount = Math.max(10, safeRows.length);
   for (let i = 0; i < rowCount; i++) addCrossRow();
@@ -642,55 +644,6 @@ function restoreCrossDraft(draft) {
     loadCrossRecordBySelection(selection);
   }
   activeCrossSelection = selection;
-}
-function hideCrossQuickTags() {
-  const quickTags = document.getElementById("crossQuickTags");
-  const inlineRow = document.querySelector("#crossTable tbody tr.cross-quick-tags-row");
-  if (inlineRow) inlineRow.remove();
-  if (quickTags) {
-    if (crossQuickTagsHome?.parent) {
-      const { parent, nextSibling } = crossQuickTagsHome;
-      parent.insertBefore(quickTags, nextSibling && nextSibling.parentNode === parent ? nextSibling : null);
-    }
-    quickTags.classList.add("is-hidden");
-    quickTags.classList.remove("is-floating");
-    quickTags.classList.remove("is-inline");
-  }
-  activeCrossRemarkInput = null;
-}
-function showCrossQuickTagsForInput(input) {
-  const quickTags = document.getElementById("crossQuickTags");
-  const targetRow = input?.closest?.("#crossTable tbody tr.cross-data-row");
-  if (!quickTags || !targetRow) return;
-  const tbody = targetRow.closest("tbody");
-  if (!tbody) return;
-
-  const currentInlineRow = document.querySelector("#crossTable tbody tr.cross-quick-tags-row");
-  if (currentInlineRow?.nextElementSibling === targetRow) return;
-  if (currentInlineRow) currentInlineRow.remove();
-
-  const quickTagsRow = document.createElement("tr");
-  quickTagsRow.className = "cross-quick-tags-row";
-  const quickTagsCell = document.createElement("td");
-  quickTagsCell.colSpan = 3;
-  quickTagsCell.appendChild(quickTags);
-  quickTagsRow.appendChild(quickTagsCell);
-  tbody.insertBefore(quickTagsRow, targetRow);
-
-  quickTags.classList.remove("is-hidden");
-  quickTags.classList.add("is-floating");
-  quickTags.classList.add("is-inline");
-}
-function syncCrossQuickTagsByTarget(target) {
-  if (target?.closest?.("#crossQuickTags")) return;
-  const remarkInput = target?.closest?.("#crossTable .remark-input") ||
-    target?.closest?.("#crossTable .cross-remark-tags")?.previousElementSibling;
-  if (!remarkInput) {
-    hideCrossQuickTags();
-    return;
-  }
-  activeCrossRemarkInput = remarkInput;
-  showCrossQuickTagsForInput(remarkInput);
 }
 function saveCurrentCrossRecord(selection = getCrossSelection()) {
   if (!activeProject) return;
@@ -768,10 +721,6 @@ function showCrossEntryError(message, target) {
 function initCrossDirectionControls() {
   const container = document.getElementById("cross");
   if (!container) return;
-  const quickTags = document.getElementById("crossQuickTags");
-  if (quickTags) {
-    crossQuickTagsHome = { parent: quickTags.parentElement, nextSibling: quickTags.nextSibling };
-  }
   container.querySelectorAll("[data-direction]").forEach(button => {
     button.addEventListener("click", () => {
       setCrossDirection(button.dataset.direction);
@@ -796,30 +745,6 @@ function initCrossDirectionControls() {
       event.preventDefault();
       pointManual.blur();
     }
-  });
-  if (quickTags) {
-    quickTags.addEventListener("mousedown", event => event.preventDefault());
-    quickTags.addEventListener("click", (event) => {
-      const tagButton = event.target.closest("[data-tag]");
-      if (!tagButton || !activeCrossRemarkInput) return;
-      const tag = tagButton.dataset.tag || "";
-      const input = activeCrossRemarkInput;
-      const start = input.selectionStart ?? input.value.length;
-      const end = input.selectionEnd ?? input.value.length;
-      input.value = `${input.value.slice(0, start)}${tag}${input.value.slice(end)}`;
-      const caret = start + tag.length;
-      input.setSelectionRange(caret, caret);
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-  }
-  container.addEventListener("focusin", (event) => {
-    syncCrossQuickTagsByTarget(event.target);
-  });
-  container.addEventListener("click", (event) => {
-    syncCrossQuickTagsByTarget(event.target);
-  });
-  document.addEventListener("focusin", (event) => {
-    if (!event.target.closest("#cross")) hideCrossQuickTags();
   });
 }
 function clearCrossPointInput() {
@@ -2106,6 +2031,7 @@ function setMemoFieldValue(value) {
   if (memo && memo.value !== value) memo.value = value;
   if (quickMemo && quickMemo.value !== value) quickMemo.value = value;
 }
+const tabletMemo = matchMedia("(min-width:744px) and (min-height:600px)");
 function toggleQuickMemo(forceOpen) {
   const panel = document.getElementById("quickMemoPanel");
   const fab = document.getElementById("quickMemoFab");
@@ -2115,7 +2041,9 @@ function toggleQuickMemo(forceOpen) {
   fab.classList.toggle("is-active", shouldOpen);
   panel.setAttribute("aria-hidden", shouldOpen ? "false" : "true");
   fab.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
-  if (shouldOpen) {
+  document.body.classList.toggle("memo-open",shouldOpen);
+  if (fieldPad.active()) requestAnimationFrame(fieldPad.reveal);
+  if (shouldOpen && !tabletMemo.matches) {
     document.getElementById("quickMemoText")?.focus();
   }
 }
@@ -2175,7 +2103,7 @@ document.addEventListener("click", (event) => {
   const fab = document.getElementById("quickMemoFab");
   if (!panel || !fab || !panel.classList.contains("is-open")) return;
   if (panel.contains(event.target) || fab.contains(event.target)) return;
-  toggleQuickMemo(false);
+  if (!tabletMemo.matches) toggleQuickMemo(false);
 });
 const compactTables = matchMedia("(max-width: 768px)");
 function sizePavementTotals() {
@@ -2798,11 +2726,13 @@ function registerCurve() {
     time: new Date().toLocaleString()
   });
   localStorage.setItem("curveLogs3", JSON.stringify(allLogs));
-  document.getElementById("pointCurveInfo").classList.add("is-hidden");
+  const info=document.getElementById("pointCurveInfo");
+  if (!info.classList.contains("is-hidden")) renderCurveCards(info,registeredCurves());
   splitCalc.refresh();
   panes.curvesChanged();
   curveResultObj = null;
-  document.getElementById('curveResult').innerHTML = "登録しました。";
+  document.getElementById('curveResult').textContent =
+    "登録しました。 MC1 "+selectedResult.mc1+"　MC2 "+selectedResult.mc2;
   document.getElementById('ipno').value = "";
   document.getElementById('ia').value = "";
   document.getElementById('r').value = "";
