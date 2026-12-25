@@ -10,7 +10,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>道路ツール</title>
-  <link rel="stylesheet" href="style.css?v=ip13">
+  <link rel="stylesheet" href="style.css?v=ip14">
   <!-- 視認性向上のためGoogle Fonts (Noto Sans JP) を利用（任意） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -693,7 +693,7 @@
         <button id="pastKeys">履歴</button>
         <button id="foldCalc" aria-label="最小化">−</button><button onclick="closeCalcModal()" aria-label="電卓を閉じる">×</button></div>
       <div class="calc-screen">
-        <textarea id="calcDisplay" rows="2" inputmode="none" spellcheck="false" aria-label="算式" placeholder="0"></textarea>
+        <textarea id="calcDisplay" rows="1" wrap="off" inputmode="none" spellcheck="false" aria-label="算式" placeholder="0"></textarea>
         <output id="calcResult" aria-live="polite"></output>
       </div>
       <div class="calc-body">
@@ -770,7 +770,7 @@
 
   <div id="quickMemoPanel" class="quick-memo-panel" aria-hidden="true">
     <div class="quick-memo-header">クイックメモ</div>
-    <textarea id="quickMemoText" rows="6" placeholder="どのページからでもメモを入力できます..."></textarea>
+    <textarea id="quickMemoText" aria-label="クイックメモ" rows="6" placeholder="どのページからでもメモを入力できます..."></textarea>
     <div class="quick-memo-actions">
       <button class="btn btn-success" onclick="saveQuickMemo()">保存</button>
       　<button class="btn btn-warning" onclick="clearQuickMemo()">クリア</button>
@@ -875,8 +875,8 @@
       </div>
     </form>
   </dialog>
-  <script src="ip-stations.js?v=ip13"></script>
-  <script src="plan.js?v=ip13"></script>
+  <script src="ip-stations.js?v=ip14"></script>
+  <script src="plan.js?v=ip14"></script>
   <div id="exitHint" role="status" hidden>もう一度戻るとアプリを離れます</div>
   <nav id="dock" aria-label="下部メニュー"></nav>
   <dialog id="menuSheet">
@@ -885,9 +885,9 @@
     <p id="menuNotice" role="status"></p>
     <button id="editDock">下部メニューを編集</button>
   </dialog>
-  <script src="navigation.js?v=ip13"></script>
-  <script src="main.js?v=ip13"></script>
-  <script src="split.js?v=ip13"></script>
+  <script src="navigation.js?v=ip14"></script>
+  <script src="main.js?v=ip14"></script>
+  <script src="split.js?v=ip14"></script>
   <dialog id="remarkDialog" aria-labelledby="remarkTitle">
     <form id="remarkForm">
       <button id="remarkClose" type="button">閉じる</button>
@@ -901,9 +901,9 @@
       <div id="remarkFeedback" role="status"></div>
     </form>
   </dialog>
-  <script src="remarks.js?v=ip13"></script>
-  <script src="field-pad.js?v=ip13"></script>
-  <script src="panes.js?v=ip13"></script>
+  <script src="remarks.js?v=ip14"></script>
+  <script src="field-pad.js?v=ip14"></script>
+  <script src="panes.js?v=ip14"></script>
 </body>
 
 </html>

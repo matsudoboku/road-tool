@@ -156,7 +156,7 @@ function showMobileNumericKeypad(input) {
   mobileKeypadRoot.scrollTop = 0;
   const defaultMode = isMobileAlphabetTarget(input) ? mobileKeypadMode : "numeric";
   setMobileKeypadMode(defaultMode, true);
-  toggleQuickMemo(false);
+  if (!tabletMemo.matches) toggleQuickMemo(false);
   mobileKeypadRoot.classList.add("is-visible");
   mobileKeypadRoot.setAttribute("aria-hidden", "false");
   document.body.classList.add("mobile-keypad-visible");
@@ -2031,6 +2031,7 @@ function setMemoFieldValue(value) {
   if (memo && memo.value !== value) memo.value = value;
   if (quickMemo && quickMemo.value !== value) quickMemo.value = value;
 }
+const tabletMemo = matchMedia("(min-width:744px) and (min-height:600px)");
 function toggleQuickMemo(forceOpen) {
   const panel = document.getElementById("quickMemoPanel");
   const fab = document.getElementById("quickMemoFab");
@@ -2040,7 +2041,9 @@ function toggleQuickMemo(forceOpen) {
   fab.classList.toggle("is-active", shouldOpen);
   panel.setAttribute("aria-hidden", shouldOpen ? "false" : "true");
   fab.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
-  if (shouldOpen) {
+  document.body.classList.toggle("memo-open",shouldOpen);
+  if (fieldPad.active()) requestAnimationFrame(fieldPad.reveal);
+  if (shouldOpen && !tabletMemo.matches) {
     document.getElementById("quickMemoText")?.focus();
   }
 }
@@ -2100,7 +2103,7 @@ document.addEventListener("click", (event) => {
   const fab = document.getElementById("quickMemoFab");
   if (!panel || !fab || !panel.classList.contains("is-open")) return;
   if (panel.contains(event.target) || fab.contains(event.target)) return;
-  toggleQuickMemo(false);
+  if (!tabletMemo.matches) toggleQuickMemo(false);
 });
 const compactTables = matchMedia("(max-width: 768px)");
 function sizePavementTotals() {
