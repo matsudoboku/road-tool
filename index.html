@@ -10,7 +10,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>道路ツール</title>
-  <link rel="stylesheet" href="style.css?v=ip11">
+  <link rel="stylesheet" href="style.css?v=ip12">
   <!-- 視認性向上のためGoogle Fonts (Noto Sans JP) を利用（任意） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -210,24 +210,6 @@
 
         </div>
         <div class="card-body no-padding">
-          <div id="crossQuickTags" class="cross-quick-tags is-hidden">
-            <button class="btn btn-outline" data-tag="As舗">As舗</button>
-            <button class="btn btn-outline" data-tag="Con舗">Con舗</button>
-            <button type="button" class="btn btn-outline" data-tag="ブロック">ブロック</button>
-            <button type="button" class="btn btn-outline" data-tag="3分ブロック">3分ブロック</button>
-            <button type="button" class="btn btn-outline" data-tag="伸ばし">伸ばし</button>
-            <button type="button" class="btn btn-outline" data-tag="SL">SL</button>
-            <button class="btn btn-outline" data-tag="3分">3分</button>
-            <button class="btn btn-outline" data-tag="擁壁">擁壁</button>
-            <button class="btn btn-outline" data-tag="練石">練石</button>
-            <button class="btn btn-outline" data-tag="空石">空石</button>
-            <button class="btn btn-outline" data-tag="OS">OS</button>
-            <button class="btn btn-outline" data-tag="VS">VS</button>
-            <button class="btn btn-outline" data-tag="特車">特車</button>
-            <button class="btn btn-outline" data-tag="車U">車U</button>
-            <button class="btn btn-outline" data-tag="鉄U">鉄U</button>
-            <button class="btn btn-outline" data-tag="BF">BF</button>
-          </div>
           <div class="table-wrapper">
             <table id="crossTable" class="survey-table">
               <thead>
@@ -267,6 +249,19 @@
           <button class="btn btn-outline btn-sm" onclick="vm_exportBackup()">📤 バックアップ</button>
         </div>
       </div>
+      <aside id="remarks">
+        <div class="remark-tools">
+          <button id="remarkToggle">備考 ▾</button>
+          <button id="remarkType">手入力</button>
+          <button id="remarkUndo">戻す</button>
+          <button id="remarkEdit">＋ 編集</button>
+        </div>
+        <div id="remarkContent">
+          <div id="remarkPreview" role="status"></div>
+          <div id="remarkGroups"></div>
+          <div id="remarkOptions"></div>
+        </div>
+      </aside>
     </div>
 
     <!-- 縦断測量 -->
@@ -875,8 +870,8 @@
       </div>
     </form>
   </dialog>
-  <script src="ip-stations.js?v=ip9"></script>
-  <script src="plan.js?v=ip9"></script>
+  <script src="ip-stations.js?v=ip12"></script>
+  <script src="plan.js?v=ip12"></script>
   <div id="exitHint" role="status" hidden>もう一度戻るとアプリを離れます</div>
   <nav id="dock" aria-label="下部メニュー"></nav>
   <dialog id="menuSheet">
@@ -885,11 +880,25 @@
     <p id="menuNotice" role="status"></p>
     <button id="editDock">下部メニューを編集</button>
   </dialog>
-  <script src="navigation.js?v=ip9"></script>
-  <script src="main.js?v=ip11"></script>
-  <script src="split.js?v=ip9"></script>
-  <script src="field-pad.js?v=ip11"></script>
-  <script src="panes.js?v=ip9"></script>
+  <script src="navigation.js?v=ip12"></script>
+  <script src="main.js?v=ip12"></script>
+  <script src="split.js?v=ip12"></script>
+  <dialog id="remarkDialog" aria-labelledby="remarkTitle">
+    <form id="remarkForm">
+      <button id="remarkClose" type="button">閉じる</button>
+      <h3 id="remarkTitle">備考候補の編集</h3>
+      <div id="remarkSettings">
+        <select id="remarkGroup" aria-label="分類"></select>
+        <div id="remarkList"></div>
+      </div>
+      <input id="remarkText" type="text" placeholder="新しい候補" aria-label="入力内容" autocomplete="off">
+      <button id="remarkSubmit" class="btn btn-primary">追加</button>
+      <div id="remarkFeedback" role="status"></div>
+    </form>
+  </dialog>
+  <script src="remarks.js?v=ip12"></script>
+  <script src="field-pad.js?v=ip12"></script>
+  <script src="panes.js?v=ip12"></script>
 </body>
 
 </html>

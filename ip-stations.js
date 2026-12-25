@@ -79,7 +79,7 @@ function renderCurveCards(area, logs, projectKey = keyOfActive()) {
     card.append(title);
     const values = completeCurve(log);
     const half = values.cl2 ?? (Number(values.cl) > 0 ? metres(Math.round(Math.round(Number(values.cl)*1000)/2)) : null);
-    for (const [key, value] of Object.entries({TL:values.tl, CL:values.cl, SL:log.sl, "CL/2":half, R:log.r, IA:log.iaStr, MC1:log.mc1 || log.mc, MC2:log.mc2})) {
+    for (const [key, value] of Object.entries({TL:values.tl, CL:values.cl, SL:log.sl, "CL/2":half, R:log.r, IA:log.iaStr, MC1:values.mc1, MC2:values.mc2})) {
       const cell = document.createElement("span");
       cell.textContent = key + "　" + (value ?? "—");
       if (Number.isFinite(parseFloat(value)) && !["IA","MC1","MC2"].includes(key)) cell.dataset.take = value;
@@ -355,7 +355,7 @@ function completeCurve(log) {
   const cl = Number(log.cl) > 0 ? log.cl : values?.cl;
   const cl2 = Number(log.cl2) > 0 ? log.cl2 :
     Number(cl) === Number(values?.cl) ? values.cl2 : undefined;
-  return {...log, tl: Number(log.tl) > 0 ? log.tl : values?.tl, cl, cl2};
+  return {...log, mc1:log.mc1 || log.mc || values?.mc1, mc2:log.mc2 || values?.mc2, tl: Number(log.tl) > 0 ? log.tl : values?.tl, cl, cl2};
 }
 
 function editCurve(log, index, projectKey) {

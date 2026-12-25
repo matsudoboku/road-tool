@@ -73,22 +73,15 @@ const fieldPad = (() => {
       scroller.scrollTop+=rect.bottom-pad.top+14;
     }
   }
-  for(const text of ['道路端','側溝','法肩','法尻','境界','As','Co']){
-    const b=document.createElement('button');
-    b.type='button';
-    b.textContent=text;
-    b.onpointerdown=e=>e.preventDefault();
-    b.onclick=()=>{
-      const remark=target?.closest('tr')?.querySelector('.remark-input');
-      if(!remark)return;
-      if(!remark.value.split(/\s+/).includes(text)){
-        remark.value=[remark.value,text].filter(Boolean).join(' ');
-        remark.dispatchEvent(new Event('input',{bubbles:true}));
-      }
-      b.animate([{background:'#64ddc2'},{background:'#e3f0ff'}],350);
-    };
-    tags.append(b);
-  }
+  const notes=document.createElement('button');
+  notes.type='button';
+  notes.textContent='備考候補を開く';
+  notes.onpointerdown=e=>e.preventDefault();
+  notes.onclick=()=>{
+    const row=target?.closest('tr');
+    if(row)remarks.select(row,true);
+  };
+  tags.append(notes);
   document.addEventListener('input',e=>{if(e.target===target)render();});
   function persist(){
     try{localStorage.setItem(storageKey,JSON.stringify(prefs));}catch{}

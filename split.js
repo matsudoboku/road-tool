@@ -6,7 +6,7 @@ const splitCalc = (() => {
   const resume=get('resumeCalc'), cards=get('calcCurves');
   let picking=false;
   function refresh() {
-    if (!body.classList.contains('paired') && !picking) return;
+
     if (get('curve').classList.contains('active')) {
       const logs=registeredCurves();
       cards.replaceChildren();

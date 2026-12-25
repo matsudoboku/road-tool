@@ -2329,3 +2329,47 @@ body.field-open.paired .container.active:has(.field-current) {padding-bottom:45d
 
 /* Keep calculator taps responsive with a trackpad or mouse connected, too. */
 #calc, #calc button, #calcDisplay, #calcResult { touch-action: manipulation; }
+
+/* Keep registered curve angles accessible after registration and in split view. */
+#curve.active {display:flex;flex-direction:column}
+#calcCurves:not(:empty) {display:block;order:1}
+.taking-value #calcCurves,.paired #calcCurves {order:0}
+#calcCurves .ip-card > span:not([data-take]) {display:flex;align-items:center;justify-content:space-between;min-width:0;padding:4px}
+#calcCurves span:not([data-take]) .value-copy {max-width:34px}
+#calcCurves .ip-card {grid-template-columns:repeat(2,minmax(0,1fr))}
+@container(min-width:490px){
+  .paired #calcCurves .ip-card {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .paired #calcCurves .ip-card > span:not([data-take]) {flex-direction:column}
+}
+
+#remarks {position:sticky;bottom:0;z-index:15;background:white;border:1px solid #aac7e6;border-radius:12px;box-shadow:0 -4px 16px #153a6317;padding:6px;margin-top:8px;color:#123962}
+#remarks button,#remarkDialog button:not(.btn) {font-size:15px;font-weight:600;min-height:44px;padding:4px;border:0;border-radius:8px;background:#e2efff;color:#104782;overflow-wrap:anywhere}
+#remarks .remark-tools,#remarkGroups,#remarkOptions {display:grid;gap:5px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#remarkGroups {grid-template-columns:repeat(5,minmax(0,1fr));margin:4px 0}
+#remarkGroups button[aria-pressed=true],#remarks #remarkEdit {background:#1157af;color:white}
+#remarkPreview {padding:4px;font-size:16px;font-weight:bold;white-space:nowrap;overflow:auto}
+#remarkOptions {grid-template-columns:repeat(auto-fit,minmax(98px,1fr));max-height:clamp(50px,20dvh,160px);overflow:auto;overscroll-behavior:contain}
+#remarkOptions button {font-size:17px;min-height:49px}
+#remarks button:disabled,#remarkList button:disabled {opacity:.55}
+#remarks button:active {background:#95d6ff}
+#crossTable .remark-selected {background:#d8eeff;outline:2px solid #1762c4;outline-offset:-2px;color:#10355c}
+#crossTable .cross-remark-tags {display:none}
+#crossTable .remark-input {cursor:pointer}
+#remarkDialog {border:0;border-radius:14px;padding:14px;width:min(96vw,540px);margin:auto;max-height:88dvh;overflow:auto;color:#123962}
+#remarkDialog::backdrop {background:#142e5080}
+#remarkClose {float:right;min-width:64px}
+#remarkDialog h3 {margin:8px 0 18px}
+#remarkDialog :is(select,input) {font-size:17px;padding:8px;width:100%;min-height:46px;margin:5px 0}
+#remarkList {max-height:38dvh;overflow:auto}
+#remarkList>div {display:grid;grid-template-columns:35px 38px 1fr 36px 36px 45px;gap:3px;margin:4px 0}
+#remarkList>div.dragging {outline:3px solid #0c8cc2}
+#remarkList .remarkGrip {touch-action:none;user-select:none;font-size:22px}
+#remarkSubmit {width:100%}
+#remarkFeedback {color:#1157af}
+body.mobile-keypad-visible:not(.field-open) #remarks {display:none}
+body.field-open #mobileNumericKeypad #fieldTags:not([hidden]) {grid-template-columns:1fr}
+body.field-open #mobileNumericKeypad #fieldTags button {min-height:44px}
+@media(max-width:767px),(max-height:700px){
+  #remarkOptions {max-height:105px}
+}
+.paired #remarkOptions {max-height:105px}
