@@ -2373,3 +2373,21 @@ body.field-open #mobileNumericKeypad #fieldTags button {min-height:44px}
   #remarkOptions {max-height:105px}
 }
 .paired #remarkOptions {max-height:105px}
+
+/* Station shortcuts stay within reach while entering the point number. */
+.station-keys {display:none}
+.station-pad .station-keys {display:grid;gap:6px;margin-bottom:8px}
+.station-pad .station-keys button {background:#bce6ff;color:#073970;font-size:22px;padding:0}
+.station-pad .mobile-alphabet-keypad-grid {grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.station-pad .mobile-alphabet-keypad-grid button {padding:0;font-size:20px;min-height:46px}
+.station-pad .mobile-alphabet-keypad-grid [data-key=backspace] {grid-column:span 2;background:#ffe0c6}
+body.field-open #mobileNumericKeypad.station-pad .mobile-keypad-mode-toggle {display:flex}
+body.field-open #mobileNumericKeypad.station-pad .mobile-keypad-mode-toggle button {min-height:44px;font-size:18px}
+body.field-open #mobileNumericKeypad.station-pad[data-keypad-mode=alphabet] [data-keypad-grid=numeric] {display:none}
+body.field-open #mobileNumericKeypad.station-pad[data-keypad-mode=alphabet] [data-keypad-grid=alphabet] {display:grid}
+body.field-open #mobileNumericKeypad.station-pad .mobile-alphabet-keypad-grid :is([data-key="+"],[data-key="-"]) {display:block}
+.field-open .station-pad .mobile-alphabet-keypad-grid button {min-height:clamp(44px,var(--pad-key),6.5dvh);font-size:22px}
+.field-open .station-pad .station-keys button {min-height:clamp(46px,var(--pad-key),7dvh)}
+body.field-open #mobileNumericKeypad.station-pad [data-keypad-grid=numeric] :is([data-key=sign],[data-key="00"]) {display:none}
+body.field-open #mobileNumericKeypad.station-pad [data-keypad-grid=numeric] :is([data-key="+"],[data-key="-"]) {display:block}
+body.field-open #mobileNumericKeypad.station-pad [data-keypad-grid=numeric] [data-key=close] {order:1}

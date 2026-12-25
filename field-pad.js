@@ -41,7 +41,7 @@ const fieldPad = (() => {
   }
   function render(){
     if(!target)return;
-    screen.textContent=target.value||'0';
+    screen.textContent=target.value||(isMobileAlphabetTarget(target)?'測点名':'0');
     screen.scrollLeft=screen.scrollWidth;
   }
   function hide(){
@@ -51,7 +51,7 @@ const fieldPad = (() => {
   }
   function show(input){
     hide();
-    if(!tablet.matches || !isMobileNumericTarget(input))return;
+    if(!tablet.matches || !isMobileKeypadTarget(input))return;
     target=input;
     const row=input.closest('tr'), cell=input.closest('td');
     const title=input.closest('table')?.tHead?.rows[0]?.cells[cell?.cellIndex]?.textContent;

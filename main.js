@@ -152,6 +152,8 @@ function showMobileNumericKeypad(input) {
   if (!mobileKeypadRoot || !isMobileKeypadTarget(input)) return;
   if (document.body.classList.contains("split-open")) splitCalc.fold();
   mobileKeypadTarget = input;
+  mobileKeypadRoot.classList.toggle("station-pad", isMobileAlphabetTarget(input));
+  mobileKeypadRoot.scrollTop = 0;
   const defaultMode = isMobileAlphabetTarget(input) ? mobileKeypadMode : "numeric";
   setMobileKeypadMode(defaultMode, true);
   toggleQuickMemo(false);
