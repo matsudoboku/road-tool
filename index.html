@@ -10,7 +10,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>道路ツール</title>
-  <link rel="stylesheet" href="style.css?v=ip10">
+  <link rel="stylesheet" href="style.css?v=ip11">
   <!-- 視認性向上のためGoogle Fonts (Noto Sans JP) を利用（任意） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -278,6 +278,7 @@
             <button type="button" aria-pressed="false" aria-controls="longTable">追距・⊿・GH</button>
           </div>
           <div class="table-wrapper">
+            <div id="ghReminder" role="status" hidden>初期GHを1行目のGH欄に入力してください。</div>
             <table id="longTable" class="survey-table dense-table">
               <thead>
                 <tr>
@@ -784,6 +785,11 @@
 
 
   <div id="mobileNumericKeypad" class="mobile-numeric-keypad" aria-hidden="true">
+    <div id="fieldGrip" class="field-only" aria-label="テンキーを移動"></div>
+    <div id="fieldScale" class="field-only"><button type="button" aria-label="テンキー縮小">小</button><button type="button" aria-label="テンキー拡大">大</button></div>
+    <div id="fieldScreen" class="field-only"><span id="fieldName"></span><output id="fieldValue"></output></div>
+    <div id="fieldTags" class="field-only" aria-label="同じ行の備考候補"></div>
+    <div id="fieldResize" class="field-only" aria-label="テンキーのサイズ変更"></div>
     <div class="mobile-keypad-mode-toggle" role="tablist" aria-label="キーボードモード切替">
       <button type="button" class="is-active" data-keypad-mode="numeric" role="tab" aria-selected="true">数字</button>
       <button type="button" data-keypad-mode="alphabet" role="tab" aria-selected="false">英字</button>
@@ -804,10 +810,13 @@
       <button type="button" data-key="1">1</button>
       <button type="button" data-key="2">2</button>
       <button type="button" data-key="3">3</button>
+      <button type="button" class="field-only" data-key="sign">±</button>
       <button type="button" data-key="+">+</button>
 
       <button type="button" data-key="0">0</button>
+      <button type="button" class="field-only" data-key="00">00</button>
       <button type="button" data-key="." class="mobile-numeric-keypad-wide">.</button>
+      <button type="button" class="field-only" data-key="close" aria-label="入力を確定">↵</button>
       <button type="button" data-key="-">-</button>
     </div>
     <div class="mobile-numeric-keypad-grid mobile-alphabet-keypad-grid" data-keypad-grid="alphabet">
@@ -877,8 +886,9 @@
     <button id="editDock">下部メニューを編集</button>
   </dialog>
   <script src="navigation.js?v=ip9"></script>
-  <script src="main.js?v=ip9"></script>
+  <script src="main.js?v=ip11"></script>
   <script src="split.js?v=ip9"></script>
+  <script src="field-pad.js?v=ip11"></script>
   <script src="panes.js?v=ip9"></script>
 </body>
 

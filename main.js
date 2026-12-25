@@ -140,6 +140,7 @@ function backspaceAtCursor(input) {
 }
 
 function hideMobileNumericKeypad() {
+  fieldPad.hide();
   if (mobileKeypadRoot) {
     mobileKeypadRoot.classList.remove("is-visible");
     mobileKeypadRoot.setAttribute("aria-hidden", "true");
@@ -158,11 +159,13 @@ function showMobileNumericKeypad(input) {
   mobileKeypadRoot.classList.add("is-visible");
   mobileKeypadRoot.setAttribute("aria-hidden", "false");
   document.body.classList.add("mobile-keypad-visible");
+  fieldPad.show(input);
   requestAnimationFrame(revealKeypadTarget);
 }
 
 function revealKeypadTarget() {
   if (!mobileKeypadTarget) return;
+  if (fieldPad.active()) return fieldPad.reveal();
   if (!compactTables.matches) {
     mobileKeypadTarget.scrollIntoView({block:"nearest",inline:"nearest"});
     return;
@@ -195,8 +198,16 @@ function initializeMobileNumericKeypad() {
     if (!key || !mobileKeypadTarget) return;
     const action = key.dataset.key;
     if (action === "close") {
+      const input = mobileKeypadTarget;
       hideMobileNumericKeypad();
-      mobileKeypadTarget.blur();
+      input.blur();
+      return;
+    }
+    if (action === "sign") {
+      const input = mobileKeypadTarget;
+      input.value = input.value.startsWith("-") ? input.value.slice(1) : "-" + input.value.replace(/^\+/,"");
+      input.setSelectionRange(input.value.length,input.value.length);
+      input.dispatchEvent(new Event("input",{bubbles:true}));
       return;
     }
     if (action === "backspace") {
@@ -512,6 +523,7 @@ function initTabPreferences() {
 }
 
 function switchTab(tabId) {
+  if (mobileKeypadTarget) hideMobileNumericKeypad();
   if (panes.enabled) return panes.change(tabId);
   roadNav.leave(tabId);
   if (tabId !== "cross") vm_stopRecording();
@@ -1178,7 +1190,9 @@ function calculateLong(skipPrompt = false) {
     const fs = parseFloat(fsVal);
 
     if (i === 0) {
-      if (!cells[6].value && !skipPrompt && (bsVal !== "" || fsVal !== "")) {
+      const missingGH = !cells[6].value && (bsVal !== "" || fsVal !== "");
+      document.getElementById("ghReminder").hidden = !(missingGH && fieldPad.tablet.matches);
+      if (missingGH && !skipPrompt && !fieldPad.tablet.matches) {
         let gh = prompt("初期GHを入力してください", "");
         if (gh !== null && gh.trim() !== "" && !isNaN(parseFloat(gh))) {
           safeSet(cells[6], parseFloat(gh).toFixed(2));
@@ -1249,6 +1263,7 @@ function registerLong() {
   saveDraftInputs();
 }
 function clearLongTable() {
+  document.getElementById("ghReminder").hidden=true;
   document.querySelector("#longTable tbody").innerHTML = "";
   for (let i = 0; i < 10; i++) addLongRow();
 }
