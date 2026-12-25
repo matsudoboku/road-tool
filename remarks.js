@@ -3,6 +3,51 @@ const remarks=(()=>{
   const get=id=>document.getElementById(id);
   const table=get('crossTable'), options=get('remarkOptions'), groups=get('remarkGroups');
   const dialog=get('remarkDialog'), text=get('remarkText'), category=get('remarkGroup');
+  const panel=get('remarks'), grip=get('remarkGrip');
+  const tablet=matchMedia('(min-width:744px) and (min-height:600px)');
+  const positionKey='crossRemarkPosition';
+  const main=document.querySelector('main');
+  let position={x:1,y:1}, drag=null;
+  try {
+    const saved=JSON.parse(localStorage.getItem(positionKey));
+    if(Number.isFinite(saved?.x)&&Number.isFinite(saved?.y))position=saved;
+  }catch{}
+  const clamp=n=>Math.min(1,Math.max(0,n));
+  function place(event){
+    if(!tablet.matches){
+      panel.style.removeProperty('left');
+      panel.style.removeProperty('top');
+      return;
+    }
+    if(!panel.offsetWidth)return;
+    const bounds=main.getBoundingClientRect();
+    const left=bounds.left+10, top=bounds.top+6;
+    const dx=Math.max(0,bounds.width-panel.offsetWidth-20);
+    const dy=Math.max(0,bounds.height-panel.offsetHeight-16);
+    if(event && drag){
+      if(dx)position.x=clamp((event.clientX-drag.x-left)/dx);
+      if(dy)position.y=clamp((event.clientY-drag.y-top)/dy);
+    }
+    panel.style.left=left+clamp(position.x)*dx+'px';
+    panel.style.top=top+clamp(position.y)*dy+'px';
+  }
+  grip.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    e.preventDefault();
+    const r=panel.getBoundingClientRect();
+    drag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};
+    grip.setPointerCapture(e.pointerId);
+  };
+  grip.onpointermove=e=>{if(drag?.id===e.pointerId)place(e);};
+  grip.onlostpointercapture=e=>{
+    if(drag?.id!==e.pointerId)return;
+    drag=null;
+    try{localStorage.setItem(positionKey,JSON.stringify(position));}catch{}
+  };
+  const observer=new ResizeObserver(()=>place());
+  observer.observe(panel);
+  observer.observe(main);
+  tablet.addEventListener('change',()=>place());
   const defaults={
     '道路':['道路端','路肩','白線','As舗','Con舗','As','Co','中心'],
     '排水':['側溝','集水桝','BF','VS','車U','鉄U','OS','特車'],
@@ -88,10 +133,11 @@ const remarks=(()=>{
     if(open){
       hideMobileNumericKeypad();
       expand(true);
+      place();
     }
     preview();
     if(open) requestAnimationFrame(()=>{
-      if(!target?.isConnected)return;
+      if(!target?.isConnected || tablet.matches)return;
       const box=target.getBoundingClientRect(), limit=get('remarks').getBoundingClientRect().top;
       if(box.bottom>limit) (table.closest('[data-pane]')||document.querySelector('main')).scrollTop+=box.bottom-limit+6;
     });
