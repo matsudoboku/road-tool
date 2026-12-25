@@ -2276,3 +2276,56 @@ body.paired .main-content {
 @media(max-width:768px) {
   .paired .quick-actions button {min-width:36px}
 }
+
+/* Suppress double-tap zoom even inside independently scrolling tablet panes.
+   Preserve pinch zoom and leave custom canvas/drag gestures to their own rules. */
+@media (any-pointer: coarse) {
+  :where(html, body, body *) { touch-action: manipulation; }
+}
+
+#mobileNumericKeypad .field-only {display:none}
+body.field-open #mobileNumericKeypad {
+  inset:var(--pad-y) auto auto var(--pad-x);width:var(--pad-w);max-width:none;
+  max-height:var(--pad-max);overflow:auto;transform:none;transition:none;
+  background:#102952;border:1px solid #416591;box-shadow:0 8px 25px #081c4544;
+  border-radius:17px;padding:0 12px 26px;user-select:none;-webkit-user-select:none;
+}
+body.field-open #mobileNumericKeypad .field-only {display:block}
+body.field-open #mobileNumericKeypad :is(.mobile-keypad-mode-toggle,[data-key="+"] ,[data-key="-"],.mobile-alphabet-keypad-grid) {display:none}
+body.field-open #mobileNumericKeypad [data-keypad-grid=numeric] {display:grid;gap:7px}
+body.field-open #mobileNumericKeypad .mobile-numeric-keypad-wide {grid-column:auto}
+.field-open .mobile-numeric-keypad-grid button {font:bold 27px sans-serif;min-height:var(--pad-key);background:#fff;color:#081935;border-radius:10px;padding:0}
+.field-open .mobile-numeric-keypad-grid button:is([data-key=backspace],[data-key=sign]) {background:#c1e3ff}
+.field-open .mobile-numeric-keypad-grid button[data-key=clear] {background:#ffb6a6}
+.field-open .mobile-numeric-keypad-grid button[data-key=close] {background:#39ddc4}
+.field-open .mobile-numeric-keypad-grid button:active {background:#ffe59c}
+.field-open .mobile-numeric-close {right:4px;left:auto;top:0;width:44px;height:42px;color:white;background:transparent}
+.field-open #vm_keypadStop {position:static;width:100%;max-width:none;margin-bottom:5px}
+#fieldGrip,#fieldResize {touch-action:none}
+#fieldGrip {height:43px;cursor:move;margin-right:42px;background:linear-gradient(#ceddf3,#ceddf3) calc(50% + 21px) center / 54px 5px no-repeat}
+#fieldResize {position:absolute;right:0;bottom:0;width:42px;height:26px;cursor:nwse-resize}
+#fieldResize::after {content:"◢";position:absolute;bottom:2px;right:8px;color:white}
+body.field-open #mobileNumericKeypad #fieldScreen {display:flex;align-items:center;justify-content:space-between;background:white;color:#102548;padding:4px 9px;gap:6px;border-radius:8px;margin-bottom:8px}
+#fieldName {font-weight:600;font-size:14px;white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}
+#fieldValue {font:700 32px/1.35 sans-serif;font-variant-numeric:tabular-nums;overflow:auto;white-space:nowrap}
+body.field-open #mobileNumericKeypad #fieldTags:not([hidden]) {display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
+body.field-open #mobileNumericKeypad #fieldTags[hidden] {display:none}
+#fieldTags button {border:none;background:#e3f0ff;color:#133965;font-weight:bold;font-size:15px;border-radius:8px;min-height:38px;padding:0}
+#fieldTags button:last-child {grid-column:span 2}
+input.field-current {background:#d9eeff!important;outline:3px solid #1465db!important;outline-offset:-3px;font-weight:bold}
+body.field-open .quick-actions,body.field-open #dock {display:flex}
+body.field-open .main-content {inset:calc(var(--header-height) + 48px) 0 var(--dock-size);padding-bottom:16px}
+body.field-open:not(.paired) .main-content {right:var(--field-space)}
+body.field-open.field-left:not(.paired) .main-content {left:var(--field-space);right:0}
+body.field-open.paired .main-content {bottom:var(--dock-size);padding-bottom:4px}
+body.field-open.paired .container.active:has(.field-current) {padding-bottom:45dvh}
+.field-open .survey-table td input {font-size:18px}
+#fieldScale {position:absolute;left:5px;top:1px}
+#fieldScale button {background:transparent;color:white;border:0;width:40px;height:40px;font-size:16px}
+#ghReminder:not([hidden]) {padding:8px;color:#713c00;background:#fff3cd}
+.field-open #quickMemoFab:not([hidden]),.field-open #vm_recordFab:not(.is-hidden) {display:inline-flex}
+.field-open #mobileNumericKeypad [data-key=clear] {font-size:0}
+.field-open #mobileNumericKeypad [data-key=clear]::after {content:"AC";font-size:22px}
+
+/* Keep calculator taps responsive with a trackpad or mouse connected, too. */
+#calc, #calc button, #calcDisplay, #calcResult { touch-action: manipulation; }
