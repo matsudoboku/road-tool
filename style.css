@@ -2420,3 +2420,8 @@ body.field-open #mobileNumericKeypad.station-pad [data-keypad-grid=numeric] [dat
     body.split-open #quickMemoPanel .btn {padding:5px 8px;font-size:15px}
   }
 }
+@media(min-width:768px) and (max-width:940px) and (min-height:600px) {
+  body.split-open #quickMemoPanel #quickMemoText {font-size:17px;padding-inline:5px}
+  body.split-open #quickMemoPanel .quick-memo-actions {font-size:0;gap:4px}
+  body.split-open #quickMemoPanel .btn {padding-inline:5px;min-width:44px}
+}
