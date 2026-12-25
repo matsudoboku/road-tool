@@ -2276,3 +2276,9 @@ body.paired .main-content {
 @media(max-width:768px) {
   .paired .quick-actions button {min-width:36px}
 }
+
+/* Suppress double-tap zoom even inside independently scrolling tablet panes.
+   Preserve pinch zoom and leave custom canvas/drag gestures to their own rules. */
+@media (any-pointer: coarse) {
+  :where(html, body, body *) { touch-action: manipulation; }
+}
