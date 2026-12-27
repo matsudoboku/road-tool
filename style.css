@@ -419,8 +419,7 @@ input[readonly] {
 .cross-entry-options {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 8px clamp(20px, 6vw, 64px);
 }
 
 .cross-entry-options .btn,
@@ -441,7 +440,7 @@ input[readonly] {
 }
 
 .point-select-row select {
-  flex: 0 1 36%;
+  flex: 0 1 44%;
   min-height: 44px;
   font-size: 1rem;
   min-width: 0;
@@ -2448,3 +2447,21 @@ body.field-open #mobileNumericKeypad.station-pad [data-keypad-grid=numeric] [dat
   #remarks:has(#remarkContent[hidden]) .remark-tools {grid-template-columns:1fr}
   #remarks:has(#remarkContent[hidden]) .remark-tools button:not(#remarkToggle) {display:none}
 }
+
+@media(min-width:744px) {
+  .cross-entry-options .btn {min-width:72px;min-height:48px}
+}
+@media(max-width:420px) {
+  .cross-entry-options .btn {padding-inline:9px}
+}
+#longTransfer {margin:4px 0 8px;min-height:44px}
+#longInsert {margin:auto;border:none;border-radius:16px;width:min(360px,94vw);padding:16px}
+#longInsert::backdrop {background:#091e3980}
+#longInsert form {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#longInsert strong,#longInsert button:last-child {grid-column:1/-1;overflow-wrap:anywhere}
+#longInsert button {min-height:50px}
+#longTable .long-insert {display:block;width:100%;border:0;border-radius:7px;background:#e3efff;color:#154b91;font-weight:bold;font-size:15px;min-height:44px;touch-action:manipulation}
+#longTable tbody td:first-child input {width:100%;min-width:0}
+#longTable tr > :last-child {width:60px;min-width:54px;padding:1px}
+#longTable:not(.show-results) tr > :last-child {display:table-cell}
+#longWarning,#longTable input.distance-warning {color:#9c2312;background:#fff2db;font-weight:bold}
