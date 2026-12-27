@@ -2465,3 +2465,23 @@ body.field-open #mobileNumericKeypad.station-pad [data-keypad-grid=numeric] [dat
 #longTable tr > :last-child {width:60px;min-width:54px;padding:1px}
 #longTable:not(.show-results) tr > :last-child {display:table-cell}
 #longWarning,#longTable input.distance-warning {color:#9c2312;background:#fff2db;font-weight:bold}
+
+/* Keep station and insert controls visible at either end of a split pane. */
+:is(.paired,.split-open) #long {container-type:inline-size}
+:is(.paired,.split-open) #longTable tr > :last-child {
+  position:sticky;right:0;z-index:5;background:#f8f9fa;
+  box-shadow:-1px 0 #c8d5e3;
+}
+@container (max-width:800px) {
+  #long .column-tabs {display:flex;gap:4px;background:#eaf2fc;padding:4px}
+  #long .column-tabs button {
+    flex:1;min-height:44px;padding:3px;border:none;border-radius:6px;
+    font-size:14px;font-weight:600;background:transparent;color:var(--primary-color)
+  }
+  #long .column-tabs [aria-pressed=true] {background:var(--primary-color);color:white}
+  #longTable {width:100%;min-width:330px;table-layout:fixed}
+  #longTable :is(th,td,input) {min-width:0;padding-inline:2px}
+  #longTable tr > :first-child {width:25%;min-width:0;padding-inline:1px}
+  #longTable:not(.show-results) tr > :nth-child(n+5):not(:last-child),
+  #longTable.show-results tr > :nth-child(n+2):nth-child(-n+4) {display:none}
+}
