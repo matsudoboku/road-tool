@@ -293,6 +293,7 @@ function saveDraftInputs() {
   const longRows = Array.from(document.querySelectorAll("#longTable tbody tr")).map(row => {
     const inputs = row.querySelectorAll("input");
     return {
+      chainage: row.dataset.chainage,
       point: inputs[0]?.value || "",
       bs: inputs[1]?.value || "",
       fs: inputs[2]?.value || "",
@@ -373,6 +374,7 @@ function loadDraftInputs() {
       rows.forEach((row, i) => {
         const inputs = longBody.rows[i]?.querySelectorAll("input");
         if (!inputs) return;
+        if(row.chainage!=null)longBody.rows[i].dataset.chainage=row.chainage;
         inputs[0].value = row.point || "";
         inputs[1].value = row.bs || "";
         inputs[2].value = row.fs || "";
@@ -1023,9 +1025,65 @@ function applyRegisteredPointToRow(pointInput, tankyoInput, tsuikyoInput, afterU
   }
   if (typeof afterUpdate === "function") afterUpdate();
 }
-function addLongRow() {
+function transferLongPoints() {
+  const points=(getActiveProject()?.points||[]).filter(p=>String(p.point??'').trim());
+  if(!points.length)return alert('測点設定に測点を入力してください。');
+  const body=document.querySelector('#longTable tbody');
+  const rows=Array.from(body.rows);
+  const used=rows.filter(row=>Array.from(row.querySelectorAll('input')).some((el,i)=>[0,1,2,3,6].includes(i)&&el.value!==''));
+  const existing=new Map();
+  for(const row of used){
+    const name=row.querySelector('input').value.trim();
+    existing.set(name,(existing.get(name)||0)+1);
+  }
+  let chain=0;
+  const pending=[];
+  for(const p of points){
+    const name=String(p.point).trim();
+    const distance=cleanDistance(p.tankyo), total=cleanDistance(p.tsuikyo);
+    if(total!=='')chain=Number(total);
+    else if(distance!=='')chain=addDistance(chain,Number(distance));
+    if(!Number.isFinite(chain))return alert(name+' の距離を確認してください。');
+    if(existing.get(name)){
+      existing.set(name,existing.get(name)-1);
+      continue;
+    }
+    pending.push({name,distance,total:total!==''||distance!==''?String(chain):''});
+  }
+  if(!pending.length)return alert('すべての測点が縦断表にあります。');
+  if(used.length && !confirm('入力済みの行を残し、未転記の測点 '+pending.length+' 件を末尾に追加します。よろしいですか？'))return;
+  let index=used.length?used.at(-1).sectionRowIndex+1:0;
+  for(const p of pending){
+    const row=body.rows[index++]||addLongRow();
+    const inputs=row.querySelectorAll('input');
+    inputs[0].value=p.name;
+    inputs[3].value=p.distance;
+    if(p.total!=='')row.dataset.chainage=p.total;
+  }
+  if(index===body.rows.length)addLongRow();
+  calculateLong(true);
+  saveDraftInputs();
+}
+function chooseLongInsert(row){
+  const dialog=document.getElementById('longInsert');
+  const label=row.querySelector('input').value||((row.sectionRowIndex+1)+'行目');
+  dialog.querySelector('strong').textContent=label+' の下に挿入';
+  dialog.returnValue='';
+  dialog.onclose=()=>{
+    if(!row.isConnected || !dialog.returnValue)return;
+    const inserted=addLongRow(row.sectionRowIndex+1);
+    const name=inserted.querySelector('input');
+    name.value=dialog.returnValue==='blank'?'':dialog.returnValue;
+    calculateLong(true);
+    saveDraftInputs();
+    inserted.scrollIntoView({block:'nearest'});
+    if(!name.value)name.focus();
+  };
+  dialog.showModal();
+}
+function addLongRow(index=-1) {
   const tbody = document.querySelector("#longTable tbody");
-  const row = tbody.insertRow();
+  const row = tbody.insertRow(index);
   row.insertCell().innerHTML = `<input type="text" class="mid-input" list="pointList" autocomplete="off">`;
   row.insertCell().innerHTML = `<input type="text" class="narrow-input">`;
   row.insertCell().innerHTML = `<input type="text" class="narrow-input">`;
@@ -1038,14 +1096,21 @@ function addLongRow() {
   c5.innerHTML = `<input type="text" class="narrow-input" readonly tabindex="-1">`;
   let c6 = row.insertCell();
   c6.innerHTML = `<input type="text" class="wide-input">`;
+  const insert=document.createElement('button');
+  insert.type='button';
+  insert.className='long-insert';
+  insert.textContent='＋下へ';
+  insert.onclick=()=>chooseLongInsert(row);
+  row.insertCell().append(insert);
   const inputs = row.querySelectorAll("input");
   [inputs[1], inputs[2], inputs[3], inputs[6]].forEach(markForMobileNumericKeypad);
   ["input", "change"].forEach((eventName) => {
     inputs[0].addEventListener(eventName, () => {
+      delete row.dataset.chainage;
       applyRegisteredPointToRow(inputs[0], inputs[3], inputs[4], () => calculateLong(true));
     });
   });
-  inputs[3].addEventListener("input", () => calculateLong());
+  inputs[3].addEventListener("input", () => {delete row.dataset.chainage;calculateLong();});
   inputs[1].addEventListener("input", () => {
     if (inputs[1].value !== "" && (inputs[2].value !== "" || !inputs[1].readOnly)) {
       inputs[2].value = "";
@@ -1070,6 +1135,7 @@ function addLongRow() {
   });
   inputs[6].addEventListener("input", () => calculateLong(true));
   scheduleDraftSave();
+  return row;
 }
 function calculateLong(skipPrompt = false) {
   const rows = document.querySelectorAll("#longTable tbody tr");
@@ -1094,9 +1160,14 @@ function calculateLong(skipPrompt = false) {
 
   rows.forEach((row, i) => {
     const cells = row.querySelectorAll("input");
-    const tankyo = parseFloat(cells[3].value) || 0;
-    let tsui = addDistance(prevTsui, tankyo);
-    safeSet(cells[4], tankyo === 0 ? "" : tsui.toString());
+    // Keep transferred stations fixed when adding intermediate observations.
+    const fixed = row.dataset.chainage;
+    const tsui = fixed===undefined ? addDistance(prevTsui,parseFloat(cells[3].value)||0) : Number(fixed);
+    if(fixed!==undefined && i>0)safeSet(cells[3],String(addDistance(tsui,-prevTsui)));
+    const reversed=fixed!==undefined && i>0 && tsui<prevTsui;
+    cells[3].classList.toggle('distance-warning',reversed);
+    cells[3].title=reversed?'次の測点を越えています。単距と行の順序を確認してください。':'';
+    safeSet(cells[4], fixed===undefined && cells[3].value.trim()==="" ? "" : String(tsui));
     prevTsui = tsui;
 
     const bsVal = cells[1].value;
@@ -1152,6 +1223,7 @@ function calculateLong(skipPrompt = false) {
       }
     }
   });
+  document.getElementById('longWarning').hidden=!document.querySelector('#longTable .distance-warning');
 }
 function registerLong() {
   if (!activeProject) { alert("工事を選択してください"); return; }
@@ -1188,6 +1260,7 @@ function registerLong() {
   saveDraftInputs();
 }
 function clearLongTable() {
+  document.getElementById("longWarning").hidden=true;
   document.getElementById("ghReminder").hidden=true;
   document.querySelector("#longTable tbody").innerHTML = "";
   for (let i = 0; i < 10; i++) addLongRow();
