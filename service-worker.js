@@ -1,18 +1,18 @@
 
 //キャッシュ名を変更して、アクティベーション時に古いキャッシュが破棄されるようにします。
-const CACHE_NAME = 'road-tool-cache-v27';
+const CACHE_NAME = 'road-tool-cache-v28';
 const urlsToCache = [
   './',
   'index.html',
-  'style.css?v=ip16',
-  'ip-stations.js?v=ip16',
-  'main.js?v=ip16',
-  'plan.js?v=ip16',
-  'navigation.js?v=ip16',
-  'split.js?v=ip16',
-  'panes.js?v=ip16',
-  'field-pad.js?v=ip16',
-  'remarks.js?v=ip16',
+  'style.css?v=ip17',
+  'ip-stations.js?v=ip17',
+  'main.js?v=ip17',
+  'plan.js?v=ip17',
+  'navigation.js?v=ip17',
+  'split.js?v=ip17',
+  'panes.js?v=ip17',
+  'field-pad.js?v=ip17',
+  'remarks.js?v=ip17',
   'manifest.json',
   'icon-192.png',
   'icon-512.png'
